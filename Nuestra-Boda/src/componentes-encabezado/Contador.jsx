@@ -1,207 +1,292 @@
 
+"use client";
+
 import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { Sparkles } from "lucide-react";
+import { Hourglass } from "lucide-react";
 
 // ==========================================
-// INFORMACIÓN EDITABLE - WEDLY XV CLÁSICO
+// INFORMACIÓN EDITABLE - WEDLY XV PLUMBAGO
+// ==========================================
+
+const NOMBRE = "Karla Larissa";
+
+// Fecha del evento - Horario centro de México
+const FECHA_EVENTO = "2027-01-30T13:00:00-06:00";
+
+const FECHA_VISIBLE = "30 · Enero · 2027";
+
+// ==========================================
+// PALETA DE COLORES
+// ==========================================
+
+const COLORES = {
+  plumbago: "#6482AC",
+  azulProfundo: "#36547C",
+  azulSuave: "#BCCDE2",
+  marfil: "#F6F3EE",
+  blanco: "#FFFFFF",
+};
+
+// ==========================================
+// ORNAMENTO DECORATIVO
+// ==========================================
+
+const Ornamento = () => (
+  <div className="flex items-center justify-center gap-2">
+
+    <span
+      className="
+        h-px w-16
+        bg-gradient-to-r
+        from-transparent
+        to-[#F6F3EE]/80
+        sm:w-24
+      "
+    />
+
+    <svg
+      width="46"
+      height="18"
+      viewBox="0 0 46 18"
+      fill="none"
+      aria-hidden="true"
+      className="text-[#F6F3EE]"
+    >
+      <path
+        d="M23 3 L29 9 L23 15 L17 9 Z"
+        stroke="currentColor"
+        strokeWidth="1"
+      />
+
+      <path
+        d="M17 9 C10 1 3 4 6 9 C9 14 13 12 17 9"
+        stroke="currentColor"
+        strokeWidth="0.9"
+      />
+
+      <path
+        d="M29 9 C36 1 43 4 40 9 C37 14 33 12 29 9"
+        stroke="currentColor"
+        strokeWidth="0.9"
+      />
+    </svg>
+
+    <span
+      className="
+        h-px w-16
+        bg-gradient-to-l
+        from-transparent
+        to-[#F6F3EE]/80
+        sm:w-24
+      "
+    />
+
+  </div>
+);
+
+// ==========================================
+// CÁLCULO DEL TIEMPO
+// ==========================================
+
+const calculateTime = (fecha) => {
+  const difference = new Date(fecha).getTime() - Date.now();
+
+  if (difference > 0) {
+    return {
+      Días: Math.floor(
+        difference / (1000 * 60 * 60 * 24)
+      ),
+      Horas: Math.floor(
+        (difference / (1000 * 60 * 60)) % 24
+      ),
+      Minutos: Math.floor(
+        (difference / (1000 * 60)) % 60
+      ),
+      Segundos: Math.floor(
+        (difference / 1000) % 60
+      ),
+    };
+  }
+
+  return {
+    Días: 0,
+    Horas: 0,
+    Minutos: 0,
+    Segundos: 0,
+  };
+};
+
+// ==========================================
+// COMPONENTE PRINCIPAL
 // ==========================================
 
 const Contador = ({
-  titulo = "¡Mis XV años están por llegar!",
-  texto = "Hay momentos que se sueñan toda la vida, y el mío está cada vez más cerca. Me haría muy feliz compartir contigo este día tan especial.",
-  frase = "¡Comienza la cuenta regresiva!",
-  fecha = "2027-07-11T00:00:00",
+  texto = "Hay momentos que se sueñan toda la vida, y el mío está cada vez más cerca.",
+  frase = "Faltan:",
+  fecha = FECHA_EVENTO,
 }) => {
 
+  const [timeLeft, setTimeLeft] = useState(null);
+
   // ==========================================
-  // CÁLCULO DEL TIEMPO
+  // ACTUALIZACIÓN DEL CONTADOR
   // ==========================================
-
-  const calculateTime = () => {
-    const difference = +new Date(fecha) - +new Date();
-
-    if (difference > 0) {
-      return {
-        Días: Math.floor(
-          difference / (1000 * 60 * 60 * 24)
-        ),
-        Horas: Math.floor(
-          (difference / (1000 * 60 * 60)) % 24
-        ),
-        Minutos: Math.floor(
-          (difference / (1000 * 60)) % 60
-        ),
-        Segundos: Math.floor(
-          (difference / 1000) % 60
-        ),
-      };
-    }
-
-    return {
-      Días: 0,
-      Horas: 0,
-      Minutos: 0,
-      Segundos: 0,
-    };
-  };
-
-  const [timeLeft, setTimeLeft] = useState(calculateTime);
 
   useEffect(() => {
-    const timer = setInterval(() => {
-      setTimeLeft(calculateTime());
-    }, 1000);
+
+    const actualizarContador = () => {
+      setTimeLeft(calculateTime(fecha));
+    };
+
+    actualizarContador();
+
+    const timer = setInterval(
+      actualizarContador,
+      1000
+    );
 
     return () => clearInterval(timer);
+
   }, [fecha]);
+
+  const unidades = [
+    "Días",
+    "Horas",
+    "Minutos",
+    "Segundos",
+  ];
 
   return (
     <section
       className="
         relative
         overflow-hidden
-        bg-[#40576B]
-        px-6
-        py-24
+        px-6 py-16
+        text-center
+        text-[#F6F3EE]
+        sm:py-24
+        md:py-28
       "
+      style={{
+        background: `linear-gradient(
+          145deg,
+          ${COLORES.azulProfundo} 0%,
+          ${COLORES.plumbago} 52%,
+          ${COLORES.azulProfundo} 100%
+        )`,
+      }}
     >
 
       {/* ======================================
-          DECORACIÓN DE FONDO
+          TIPOGRAFÍAS
+      ====================================== */}
+
+      <style jsx global>{`
+        @import url("https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Cormorant+Garamond:wght@400;500;600&display=swap");
+
+        .xv-contador-script {
+          font-family: "Pinyon Script", cursive;
+        }
+
+        .xv-contador-serif {
+          font-family: "Cormorant Garamond", Georgia, serif;
+        }
+      `}</style>
+
+      {/* ======================================
+          MARCO DECORATIVO
       ====================================== */}
 
       <div
+        aria-hidden="true"
         className="
-          absolute -top-36 -left-24
-          h-[450px] w-[450px]
-          rounded-full
-          bg-[#A9C5D8]/20
-          blur-3xl
           pointer-events-none
+          absolute inset-3
+          border border-[#F6F3EE]/20
+          sm:inset-5
         "
       />
 
-      <div
-        className="
-          absolute -bottom-40 -right-24
-          h-[380px] w-[380px]
-          rounded-full
-          bg-[#C8AD85]/10
-          blur-3xl
-          pointer-events-none
-        "
-      />
+      {/* ======================================
+          CONTENIDO PRINCIPAL
+      ====================================== */}
 
-      {/* DESTELLOS DECORATIVOS */}
-
-      <Sparkles
-        size={28}
-        strokeWidth={1}
-        className="
-          absolute top-12 left-8
-          text-[#C8AD85]/60
-        "
-      />
-
-      <Sparkles
-        size={22}
-        strokeWidth={1}
-        className="
-          absolute bottom-12 right-8
-          text-[#C8AD85]/60
-        "
-      />
-
-      <div className="relative mx-auto max-w-6xl">
-
-        {/* ======================================
-            TEXTO PRINCIPAL
-        ====================================== */}
+      <div className="relative mx-auto max-w-5xl">
 
         <motion.div
-          initial={{ opacity: 0, y: 35 }}
+          initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1 }}
+          transition={{
+            duration: 0.9,
+            ease: "easeOut",
+          }}
           viewport={{ once: true }}
           className="text-center"
         >
 
+          {/* ICONO RELOJ DE ARENA */}
 
-
-          {/* TÍTULO */}
-
-          <h2
+          <motion.div
+            initial={{
+              opacity: 0,
+              rotate: -15,
+            }}
+            whileInView={{
+              opacity: 1,
+              rotate: 0,
+            }}
+            transition={{ duration: 0.8 }}
+            viewport={{ once: true }}
             className="
-              font-cursiveDancing
-              text-5xl
-              leading-tight
-              text-[#F7FAFC]
-              sm:text-6xl
-              md:text-7xl
+              mx-auto mb-5
+              flex items-center
+              justify-center
+              text-[#F6F3EE]
             "
           >
-            {titulo}
-          </h2>
+            <Hourglass
+              size={38}
+              strokeWidth={1.2}
+            />
+          </motion.div>
+
+
+          {/* DIVISOR SUPERIOR */}
+
+          <div className="mb-6 mt-3">
+            <Ornamento />
+          </div>
 
           {/* DESCRIPCIÓN */}
 
           <p
             className="
+              xv-contador-serif
               mx-auto
-              mt-8
-              max-w-3xl
-              font-playfair
-              text-lg
+              max-w-xl
+              text-[19px]
+              font-medium
               leading-relaxed
-              text-[#F7FAFC]/90
-              sm:text-2xl
-              md:text-3xl
+              text-[#F6F3EE]/95
+              sm:text-[23px]
+              md:text-[25px]
             "
           >
             {texto}
           </p>
 
-          {/* DIVISOR DECORATIVO */}
-
-          <div
-            className="
-              mx-auto my-10
-              flex items-center
-              justify-center
-              gap-4
-            "
-          >
-            <span
-              className="
-                h-px w-16
-                bg-[#C8AD85]/80
-              "
-            />
-
-            <Sparkles
-              size={20}
-              strokeWidth={1.2}
-              className="text-[#C8AD85]"
-            />
-
-            <span
-              className="
-                h-px w-16
-                bg-[#C8AD85]/80
-              "
-            />
-          </div>
-
-          {/* FRASE */}
+          {/* FRASE DEL CONTADOR */}
 
           <p
             className="
-              font-playfair
-              text-2xl
-              italic
-              text-[#DFEAF2]
-              sm:text-3xl
+              xv-contador-serif
+              mt-8
+              text-[28px]
+              font-medium
+              text-[#F6F3EE]
+              sm:mt-12
+              sm:text-[34px]
             "
           >
             {frase}
@@ -210,144 +295,135 @@ const Contador = ({
         </motion.div>
 
         {/* ======================================
-            CONTADOR REGRESIVO
+            CUENTA REGRESIVA
         ====================================== */}
 
         <motion.div
-          initial={{ opacity: 0, y: 40 }}
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          transition={{
+            duration: 0.9,
+            delay: 0.15,
+          }}
+          viewport={{ once: true }}
+          className="
+            mx-auto mt-5
+            grid max-w-3xl
+            grid-cols-1
+            sm:mt-10
+            sm:grid-cols-4
+          "
+          role="timer"
+          aria-label="Cuenta regresiva para mis XV años"
+        >
+
+          {unidades.map((item, index) => (
+
+            <div
+              key={item}
+              className="
+                relative
+                flex flex-col
+                items-center
+                justify-center
+                py-4
+                sm:py-2
+                md:py-4
+              "
+            >
+
+              {/* NÚMERO */}
+
+              <span
+                className="
+                  xv-contador-serif
+                  text-[64px]
+                  font-medium
+                  leading-none
+                  tabular-nums
+                  text-[#F6F3EE]
+                  sm:text-[65px]
+                  md:text-[82px]
+                "
+                style={{
+                  textShadow:
+                    "0 3px 12px rgba(20,40,65,0.2)",
+                }}
+              >
+                {timeLeft
+                  ? String(timeLeft[item]).padStart(2, "0")
+                  : "--"}
+              </span>
+
+              {/* ETIQUETA */}
+
+              <span
+                className="
+                  xv-contador-serif
+                  mt-2
+                  text-[21px]
+                  font-medium
+                  tracking-wide
+                  text-[#F6F3EE]
+                  sm:text-[23px]
+                "
+              >
+                {item}
+              </span>
+
+              {/* DIVISORES ENTRE NÚMEROS */}
+
+              {index < unidades.length - 1 && (
+                <>
+                  {/* DIVISOR HORIZONTAL - MÓVIL */}
+
+                  <span
+                    className="
+                      absolute bottom-0
+                      left-1/2
+                      h-px w-28
+                      -translate-x-1/2
+                      bg-[#F6F3EE]/45
+                      sm:hidden
+                    "
+                  />
+
+                  {/* DIVISOR VERTICAL - ESCRITORIO */}
+
+                  <span
+                    className="
+                      absolute right-0
+                      top-1/2
+                      hidden
+                      h-20 w-px
+                      -translate-y-1/2
+                      bg-[#F6F3EE]/40
+                      sm:block
+                    "
+                  />
+                </>
+              )}
+
+            </div>
+
+          ))}
+
+        </motion.div>
+
+        {/* ======================================
+            DECORACIÓN INFERIOR
+        ====================================== */}
+
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.9 }}
           viewport={{ once: true }}
-          className="
-            relative
-            mx-auto
-            mt-16
-            max-w-4xl
-            overflow-hidden
-            rounded-[2rem]
-            border border-[#C8AD85]/40
-            bg-[#F7FAFC]
-            p-8
-            shadow-[0_25px_70px_rgba(0,0,0,0.25)]
-            sm:p-10
-          "
+          className="mt-8 sm:mt-14"
         >
 
-          {/* LÍNEA DECORATIVA SUPERIOR */}
+          <Ornamento />
 
-          <div
-            className="
-              absolute top-0 left-1/2
-              h-[3px] w-28
-              -translate-x-1/2
-              bg-[#C8AD85]
-            "
-          />
-
-          {/* CONTADOR */}
-
-          <div
-            className="
-              grid
-              grid-cols-2
-              gap-6
-              sm:grid-cols-4
-              sm:gap-8
-            "
-          >
-
-            {Object.keys(timeLeft).map((item) => (
-
-              <motion.div
-                key={item}
-                whileHover={{
-                  y: -5,
-                  scale: 1.04,
-                }}
-                className="
-                  flex
-                  flex-col
-                  items-center
-                "
-              >
-
-                {/* CÍRCULO */}
-
-                <div
-                  className="
-                    flex
-                    h-20 w-20
-                    items-center
-                    justify-center
-                    rounded-full
-                    border-2
-                    border-[#C8AD85]/60
-                    bg-[#A9C5D8]
-                    font-playfair
-                    text-3xl
-                    font-bold
-                    text-[#40576B]
-                    shadow-[0_10px_25px_rgba(64,87,107,0.15)]
-                    sm:h-24
-                    sm:w-24
-                    sm:text-4xl
-                  "
-                >
-                  {String(timeLeft[item]).padStart(2, "0")}
-                </div>
-
-                {/* ETIQUETA */}
-
-                <span
-                  className="
-                    mt-4
-                    text-xs
-                    font-semibold
-                    uppercase
-                    tracking-[0.18em]
-                    text-[#40576B]
-                    sm:text-sm
-                  "
-                >
-                  {item}
-                </span>
-
-              </motion.div>
-
-            ))}
-
-          </div>
-
-          {/* DECORACIÓN INFERIOR */}
-
-          <div
-            className="
-              mt-10
-              flex items-center
-              justify-center
-              gap-3
-            "
-          >
-            <span
-              className="
-                h-px w-10
-                bg-[#C8AD85]/60
-              "
-            />
-
-            <Sparkles
-              size={16}
-              strokeWidth={1.2}
-              className="text-[#C8AD85]"
-            />
-
-            <span
-              className="
-                h-px w-10
-                bg-[#C8AD85]/60
-              "
-            />
-          </div>
 
         </motion.div>
 

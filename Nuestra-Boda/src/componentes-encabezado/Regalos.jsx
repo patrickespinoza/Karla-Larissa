@@ -1,722 +1,916 @@
 
-import React, { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import {
-  Gift,
-  Heart,
-  Sparkles,
-  Copy,
-  Check,
-  X,
-} from "lucide-react";
+"use client";
+
+import React from "react";
+import { motion } from "framer-motion";
 
 // ==========================================
-// INFORMACIÓN EDITABLE - WEDLY XV CLÁSICO
+// INFORMACIÓN EDITABLE - WEDLY XV PLUMBAGO
 // ==========================================
 
 const informacion = {
+  nombre: "Karla Larissa",
+
   subtitulo: "Un detalle con cariño",
-  titulo: "Mesa de Regalos",
+
+  titulo: "Mesa de regalos",
+
+  tipoRegalo: "Obsequio en efectivo",
 
   descripcion:
-    "El regalo más bonito será compartir contigo este día tan especial. Si deseas tener un detalle conmigo, puedes hacerlo con un regalo físico o mediante una transferencia bancaria.",
+    "El mejor regalo será contar con tu presencia en este día tan especial.",
+
+  detalle:
+    "Si deseas tener un detalle conmigo, durante la celebración encontrarás un cofre donde podrás depositar tu obsequio en efectivo.",
 
   fraseFinal:
-    "Gracias por formar parte de este sueño tan especial.",
+    "Gracias por tu cariño y por ser parte de este sueño hecho realidad.",
 };
 
-// DATOS BANCARIOS DE EJEMPLO
-// Reemplazar antes de publicar la invitación.
+// ==========================================
+// PALETA DE COLORES
+// ==========================================
 
-const datosBancarios = {
-  banco: "Santander",
-  numero: "1234 5678 9012 3456",
-  titular: "Juan Pérez",
+const COLORES = {
+  plumbago: "#6482AC",
+  azulProfundo: "#36547C",
+  azulSuave: "#BCCDE2",
+  marfil: "#F6F3EE",
+  blanco: "#FFFFFF",
 };
+
+// ==========================================
+// ANIMACIONES
+// ==========================================
+
+const animacion = {
+  oculto: {
+    opacity: 0,
+    y: 25,
+  },
+
+  visible: {
+    opacity: 1,
+    y: 0,
+
+    transition: {
+      duration: 0.9,
+      ease: [0.22, 1, 0.36, 1],
+    },
+  },
+};
+
+// ==========================================
+// ORNAMENTO DECORATIVO
+// ==========================================
+
+const Ornamento = () => (
+  <div className="flex items-center justify-center gap-2">
+
+    <span
+      className="
+        h-px w-14
+        bg-gradient-to-r
+        from-transparent
+        to-[#F6F3EE]/80
+        sm:w-24
+      "
+    />
+
+    <svg
+      width="46"
+      height="18"
+      viewBox="0 0 46 18"
+      fill="none"
+      aria-hidden="true"
+      className="text-[#F6F3EE]"
+    >
+      <path
+        d="M23 3 L29 9 L23 15 L17 9 Z"
+        stroke="currentColor"
+        strokeWidth="1"
+      />
+
+      <path
+        d="M17 9 C10 1 3 4 6 9 C9 14 13 12 17 9"
+        stroke="currentColor"
+        strokeWidth="0.9"
+      />
+
+      <path
+        d="M29 9 C36 1 43 4 40 9 C37 14 33 12 29 9"
+        stroke="currentColor"
+        strokeWidth="0.9"
+      />
+    </svg>
+
+    <span
+      className="
+        h-px w-14
+        bg-gradient-to-l
+        from-transparent
+        to-[#F6F3EE]/80
+        sm:w-24
+      "
+    />
+
+  </div>
+);
+
+// ==========================================
+// ESQUINAS DECORATIVAS
+// ==========================================
+
+const Esquina = ({ className }) => (
+  <svg
+    viewBox="0 0 100 100"
+    fill="none"
+    aria-hidden="true"
+    className={`
+      pointer-events-none
+      absolute
+      w-[65px]
+      text-[#F6F3EE]
+      opacity-70
+      sm:w-[95px]
+      ${className}
+    `}
+  >
+    <g
+      stroke="currentColor"
+      strokeWidth="1"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M2 98 V2 H98" />
+
+      <path
+        d="M2 65 C38 65 65 38 65 2"
+      />
+
+      <path
+        d="M2 40 C25 48 48 25 40 2"
+      />
+
+      <path
+        d="M2 22 C15 28 28 15 22 2"
+      />
+
+      <path
+        d="M7 7 C37 0 40 40 7 7"
+      />
+
+      <path
+        d="M13 56 C35 51 51 35 56 13"
+        opacity="0.5"
+      />
+
+      <path
+        d="M8 80 L12 85 L8 90 L4 85 Z"
+      />
+
+      <path
+        d="M80 8 L85 12 L90 8 L85 4 Z"
+      />
+    </g>
+
+    <circle
+      cx="70"
+      cy="9"
+      r="2"
+      fill="currentColor"
+    />
+
+    <circle
+      cx="9"
+      cy="70"
+      r="2"
+      fill="currentColor"
+    />
+  </svg>
+);
+
+// ==========================================
+// DESTELLOS DECORATIVOS
+// ==========================================
+
+const Destello = ({ className }) => (
+  <svg
+    viewBox="0 0 30 30"
+    fill="none"
+    aria-hidden="true"
+    className={`
+      pointer-events-none
+      absolute
+      text-[#F6F3EE]
+      ${className}
+    `}
+  >
+    <path
+      d="
+        M15 0
+        Q15 15 30 15
+        Q15 15 15 30
+        Q15 15 0 15
+        Q15 15 15 0
+      "
+      fill="currentColor"
+    />
+  </svg>
+);
+
+// ==========================================
+// ILUSTRACIÓN DEL COFRE DE REGALOS
+// ==========================================
+
+const CofreRegalos = () => (
+  <motion.svg
+    viewBox="0 0 240 230"
+    fill="none"
+    role="img"
+    aria-label="Cofre para obsequios en efectivo"
+    className="
+      mx-auto
+      w-[190px]
+      sm:w-[240px]
+      md:w-[260px]
+    "
+    whileHover={{
+      scale: 1.04,
+    }}
+    transition={{
+      duration: 0.4,
+    }}
+  >
+
+    {/* SOMBRA DEL COFRE */}
+
+    <ellipse
+      cx="120"
+      cy="210"
+      rx="87"
+      ry="8"
+      fill="#203C60"
+      opacity="0.2"
+    />
+
+    {/* ======================================
+        SOBRE DE REGALO
+    ====================================== */}
+
+    <motion.g
+      initial={{
+        y: 0,
+      }}
+      animate={{
+        y: [0, -6, 0],
+      }}
+      transition={{
+        duration: 3.5,
+        repeat: Infinity,
+        ease: "easeInOut",
+      }}
+    >
+
+      <g transform="rotate(-12 120 60)">
+
+        {/* CUERPO DEL SOBRE */}
+
+        <rect
+          x="76"
+          y="20"
+          width="88"
+          height="60"
+          rx="4"
+          fill="#F6F3EE"
+          stroke="#BCCDE2"
+          strokeWidth="1.5"
+        />
+
+        {/* PLIEGUES */}
+
+        <path
+          d="M77 22 L120 56 L163 22"
+          stroke="#6482AC"
+          strokeWidth="1.4"
+          strokeLinejoin="round"
+        />
+
+        <path
+          d="M77 79 L109 47"
+          stroke="#6482AC"
+          strokeWidth="1"
+        />
+
+        <path
+          d="M163 79 L131 47"
+          stroke="#6482AC"
+          strokeWidth="1"
+        />
+
+        {/* SELLO DE CORAZÓN */}
+
+        <circle
+          cx="120"
+          cy="53"
+          r="10"
+          fill="#6482AC"
+        />
+
+        <path
+          d="
+            M120 58
+            C117 55 113 53 113 49
+            C113 45 118 44 120 48
+            C122 44 127 45 127 49
+            C127 53 123 55 120 58
+          "
+          fill="#F6F3EE"
+        />
+
+      </g>
+
+    </motion.g>
+
+    {/* ======================================
+        TAPA DEL COFRE
+    ====================================== */}
+
+    <path
+      d="
+        M32 122
+        C32 91 52 75 80 75
+        H160
+        C188 75 208 91 208 122
+        Z
+      "
+      fill="#6482AC"
+      stroke="#F6F3EE"
+      strokeWidth="1.7"
+      strokeLinejoin="round"
+    />
+
+    {/* DETALLE INTERIOR DE LA TAPA */}
+
+    <path
+      d="
+        M41 117
+        C43 94 57 83 81 83
+        H159
+        C183 83 197 94 199 117
+      "
+      stroke="#BCCDE2"
+      strokeWidth="1"
+      opacity="0.8"
+    />
+
+    {/* RANURA PARA LOS SOBRES */}
+
+    <rect
+      x="91"
+      y="88"
+      width="58"
+      height="5"
+      rx="2.5"
+      fill="#36547C"
+      stroke="#F6F3EE"
+      strokeWidth="0.8"
+    />
+
+    {/* ======================================
+        CUERPO DEL COFRE
+    ====================================== */}
+
+    <rect
+      x="32"
+      y="122"
+      width="176"
+      height="81"
+      rx="5"
+      fill="#36547C"
+      stroke="#F6F3EE"
+      strokeWidth="1.7"
+    />
+
+    {/* MARCO INTERIOR */}
+
+    <rect
+      x="40"
+      y="130"
+      width="160"
+      height="65"
+      rx="3"
+      stroke="#BCCDE2"
+      strokeWidth="1"
+      opacity="0.7"
+    />
+
+    {/* BANDAS DECORATIVAS */}
+
+    <path
+      d="M58 81 V203"
+      stroke="#F6F3EE"
+      strokeWidth="2"
+    />
+
+    <path
+      d="M66 78 V203"
+      stroke="#BCCDE2"
+      strokeWidth="0.8"
+    />
+
+    <path
+      d="M182 81 V203"
+      stroke="#F6F3EE"
+      strokeWidth="2"
+    />
+
+    <path
+      d="M174 78 V203"
+      stroke="#BCCDE2"
+      strokeWidth="0.8"
+    />
+
+    {/* LÍNEA HORIZONTAL */}
+
+    <path
+      d="M32 122 H208"
+      stroke="#F6F3EE"
+      strokeWidth="2"
+    />
+
+    {/* ======================================
+        CERRADURA DEL COFRE
+    ====================================== */}
+
+    <rect
+      x="107"
+      y="114"
+      width="26"
+      height="34"
+      rx="5"
+      fill="#F6F3EE"
+      stroke="#BCCDE2"
+      strokeWidth="1"
+    />
+
+    <rect
+      x="111"
+      y="118"
+      width="18"
+      height="26"
+      rx="3"
+      stroke="#6482AC"
+      strokeWidth="0.8"
+    />
+
+    <circle
+      cx="120"
+      cy="127"
+      r="3.5"
+      fill="#36547C"
+    />
+
+    <path
+      d="M120 130 V137"
+      stroke="#36547C"
+      strokeWidth="2.5"
+      strokeLinecap="round"
+    />
+
+    {/* ORNAMENTO FRONTAL */}
+
+    <g
+      stroke="#BCCDE2"
+      strokeWidth="1"
+      strokeLinecap="round"
+    >
+      <path d="M120 161 L126 168 L120 175 L114 168 Z" />
+
+      <path
+        d="M114 168 C99 154 88 169 114 168"
+      />
+
+      <path
+        d="M126 168 C141 154 152 169 126 168"
+      />
+
+      <path d="M86 168 H76" />
+
+      <path d="M154 168 H164" />
+    </g>
+
+    {/* ======================================
+        DESTELLOS ALREDEDOR DEL COFRE
+    ====================================== */}
+
+    <motion.g
+      animate={{
+        opacity: [0.3, 1, 0.3],
+      }}
+      transition={{
+        duration: 2.5,
+        repeat: Infinity,
+        ease: "easeInOut",
+      }}
+      fill="#F6F3EE"
+    >
+      <path
+        d="
+          M28 43
+          Q28 54 39 54
+          Q28 54 28 65
+          Q28 54 17 54
+          Q28 54 28 43
+        "
+      />
+
+      <path
+        d="
+          M207 25
+          Q207 34 216 34
+          Q207 34 207 43
+          Q207 34 198 34
+          Q207 34 207 25
+        "
+      />
+
+      <path
+        d="
+          M221 86
+          Q221 92 227 92
+          Q221 92 221 98
+          Q221 92 215 92
+          Q221 92 221 86
+        "
+      />
+
+      <circle
+        cx="51"
+        cy="27"
+        r="2"
+      />
+
+      <circle
+        cx="191"
+        cy="57"
+        r="1.5"
+      />
+
+    </motion.g>
+
+  </motion.svg>
+);
 
 // ==========================================
 // COMPONENTE PRINCIPAL
 // ==========================================
 
 const Regalos = () => {
-  const [mostrarModal, setMostrarModal] = useState(false);
-  const [copiado, setCopiado] = useState(false);
-
-  // ==========================================
-  // COPIAR NÚMERO BANCARIO
-  // ==========================================
-
-  const copiarCuenta = async () => {
-    try {
-      await navigator.clipboard.writeText(
-        datosBancarios.numero.replace(/\s/g, "")
-      );
-
-      setCopiado(true);
-    } catch (error) {
-      console.error(
-        "No se pudo copiar el número bancario:",
-        error
-      );
-    }
-  };
-
-  // ==========================================
-  // CERRAR MODAL CON ESCAPE
-  // ==========================================
-
-  useEffect(() => {
-    if (!mostrarModal) {
-      setCopiado(false);
-      return;
-    }
-
-    const cerrarConEscape = (event) => {
-      if (event.key === "Escape") {
-        setMostrarModal(false);
-      }
-    };
-
-    document.addEventListener(
-      "keydown",
-      cerrarConEscape
-    );
-
-    return () => {
-      document.removeEventListener(
-        "keydown",
-        cerrarConEscape
-      );
-    };
-  }, [mostrarModal]);
-
   return (
     <section
       className="
         relative
         w-full
         overflow-hidden
-        bg-[#F7FAFC]
-        px-5
-        py-20
+        px-7 py-20
+        text-center
+        text-[#F6F3EE]
+        sm:px-12
         sm:py-28
+        md:py-32
       "
+      style={{
+        background: `linear-gradient(
+          145deg,
+          ${COLORES.azulProfundo} 0%,
+          ${COLORES.plumbago} 52%,
+          ${COLORES.azulProfundo} 100%
+        )`,
+      }}
     >
+
       {/* ======================================
-          DECORACIONES DEL FONDO
+          TIPOGRAFÍAS
+      ====================================== */}
+
+      <style jsx global>{`
+        @import url("https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Cormorant+Garamond:wght@400;500;600&display=swap");
+
+        .xv-regalos-script {
+          font-family: "Pinyon Script", cursive;
+        }
+
+        .xv-regalos-serif {
+          font-family: "Cormorant Garamond", Georgia, serif;
+        }
+      `}</style>
+
+      {/* ======================================
+          MARCO DECORATIVO
       ====================================== */}
 
       <div
+        aria-hidden="true"
         className="
           pointer-events-none
-          absolute -left-32 -top-32
-          h-96 w-96
-          rounded-full
-          bg-[#DFEAF2]/70
-          blur-3xl
-        "
-      />
-
-      <div
-        className="
-          pointer-events-none
-          absolute -bottom-32 -right-32
-          h-96 w-96
-          rounded-full
-          bg-[#A9C5D8]/25
-          blur-3xl
-        "
-      />
-
-      <div
-        className="
-          pointer-events-none
-          absolute -left-36 top-20
-          h-80 w-80
-          rounded-full
-          border border-[#A9C5D8]/30
-        "
-      />
-
-      <div
-        className="
-          pointer-events-none
-          absolute -right-36 bottom-20
-          h-80 w-80
-          rounded-full
-          border border-[#C8AD85]/25
+          absolute inset-4
+          border border-[#F6F3EE]/30
+          sm:inset-6
+          md:inset-8
         "
       />
 
       {/* ======================================
-          TARJETA PRINCIPAL
+          ESQUINAS ORNAMENTALES
       ====================================== */}
 
-      <motion.div
-        initial={{ opacity: 0, y: 60 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        transition={{
-          duration: 0.9,
-          ease: [0.22, 1, 0.36, 1],
-        }}
-        viewport={{ once: true }}
+      <Esquina
         className="
-          relative
-          mx-auto
-          max-w-5xl
-          overflow-hidden
-          rounded-tl-[4rem]
-          rounded-br-[4rem]
-          rounded-tr-2xl
-          rounded-bl-2xl
-          border border-[#A9C5D8]/60
-          bg-[#DFEAF2]
-          shadow-[0_25px_70px_rgba(64,87,107,0.14)]
+          left-5 top-5
+          sm:left-7 sm:top-7
+          md:left-9 md:top-9
         "
-      >
-        {/* LÍNEA SUPERIOR */}
+      />
 
-        <div
-          className="
-            absolute left-1/2 top-0
-            h-[3px] w-28
-            -translate-x-1/2
-            bg-[#C8AD85]
-          "
-        />
+      <Esquina
+        className="
+          right-5 top-5
+          -scale-x-100
+          sm:right-7 sm:top-7
+          md:right-9 md:top-9
+        "
+      />
 
-        {/* DECORACIONES DE ESQUINAS */}
+      <Esquina
+        className="
+          bottom-5 left-5
+          -scale-y-100
+          sm:bottom-7 sm:left-7
+          md:bottom-9 md:left-9
+        "
+      />
 
-        <div
-          className="
-            pointer-events-none
-            absolute -right-16 -top-16
-            h-44 w-44
-            rounded-full
-            border border-[#C8AD85]/30
-          "
-        />
+      <Esquina
+        className="
+          bottom-5 right-5
+          rotate-180
+          sm:bottom-7 sm:right-7
+          md:bottom-9 md:right-9
+        "
+      />
 
-        <div
-          className="
-            pointer-events-none
-            absolute -right-9 -top-9
-            h-28 w-28
-            rounded-full
-            border border-[#A9C5D8]/40
-          "
-        />
+      {/* ======================================
+          DESTELLOS DEL FONDO
+      ====================================== */}
 
-        <div
-          className="
-            relative z-10
-            px-7 py-16
-            text-center
-            sm:px-14
-            sm:py-20
-          "
+      <Destello
+        className="
+          left-[12%] top-[20%]
+          w-3 opacity-40
+          sm:w-4
+        "
+      />
+
+      <Destello
+        className="
+          right-[10%] top-[35%]
+          w-4 opacity-30
+          sm:w-5
+        "
+      />
+
+      <Destello
+        className="
+          left-[10%] bottom-[25%]
+          w-3 opacity-25
+        "
+      />
+
+      <Destello
+        className="
+          right-[14%] bottom-[14%]
+          w-4 opacity-40
+        "
+      />
+
+      {/* ======================================
+          CONTENIDO PRINCIPAL
+      ====================================== */}
+
+      <div className="relative z-10 mx-auto max-w-4xl">
+
+        {/* ======================================
+            ENCABEZADO
+        ====================================== */}
+
+        <motion.div
+          variants={animacion}
+          initial="oculto"
+          whileInView="visible"
+          viewport={{
+            once: true,
+            amount: 0.15,
+          }}
         >
-          {/* ======================================
-              ENCABEZADO
-          ====================================== */}
 
-          <motion.div
-            initial={{ opacity: 0, y: 25 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            viewport={{ once: true }}
-          >
-            {/* ADORNO */}
+          {/* SUBTÍTULO */}
 
-            <div
-              className="
-                mb-6
-                flex items-center
-                justify-center
-                gap-3
-              "
-            >
-              <span className="h-px w-12 bg-[#C8AD85]" />
-
-              <Sparkles
-                size={21}
-                strokeWidth={1.2}
-                className="text-[#C8AD85]"
-              />
-
-              <span className="h-px w-12 bg-[#C8AD85]" />
-            </div>
-
-            {/* SUBTÍTULO */}
-
-            <p
-              className="
-                text-xs
-                font-semibold
-                uppercase
-                tracking-[0.35em]
-                text-[#8E744F]
-                sm:text-sm
-              "
-            >
-              {informacion.subtitulo}
-            </p>
-
-            {/* TÍTULO */}
-
-            <h2
-              className="
-                mt-5
-                font-cursiveDancing
-                text-5xl
-                leading-tight
-                text-[#40576B]
-                sm:text-6xl
-                md:text-7xl
-              "
-            >
-              {informacion.titulo}
-            </h2>
-
-            {/* SEPARADOR */}
-
-            <div
-              className="
-                mx-auto mt-8
-                flex items-center
-                justify-center
-                gap-4
-              "
-            >
-              <span className="h-px w-14 bg-[#C8AD85]" />
-
-              <Heart
-                size={16}
-                strokeWidth={1.3}
-                className="text-[#C8AD85]"
-              />
-
-              <span className="h-px w-14 bg-[#C8AD85]" />
-            </div>
-          </motion.div>
-
-          {/* ======================================
-              IMAGEN DEL REGALO
-          ====================================== */}
-
-          <motion.img
-            whileHover={{
-              scale: 1.05,
-              rotate: 3,
-            }}
-            transition={{ duration: 0.3 }}
-            src="/regalo1.png"
-            alt="Detalle de regalo para mis XV años"
+          <p
             className="
-              mx-auto
-              mt-12
-              w-28
-              object-contain
-              sm:w-32
+              xv-regalos-serif
+              mb-5
+              text-[13px]
+              font-semibold
+              uppercase
+              tracking-[0.25em]
+              text-[#F6F3EE]/90
+              sm:text-[17px]
+            "
+          >
+            {informacion.subtitulo}
+          </p>
+
+          {/* TÍTULO PRINCIPAL */}
+
+          <h2
+            className="
+              xv-regalos-script
+              text-[53px]
+              leading-tight
+              text-[#F6F3EE]
+              sm:text-[70px]
+              md:text-[84px]
+            "
+            style={{
+              textShadow:
+                "0 3px 12px rgba(20,40,65,0.2)",
+            }}
+          >
+            {informacion.titulo}
+          </h2>
+
+          {/* ORNAMENTO */}
+
+          <div className="my-6 sm:my-8">
+            <Ornamento />
+          </div>
+
+        </motion.div>
+
+        {/* ======================================
+            ILUSTRACIÓN DEL COFRE
+        ====================================== */}
+
+        <motion.div
+          variants={animacion}
+          initial="oculto"
+          whileInView="visible"
+          viewport={{
+            once: true,
+            amount: 0.15,
+          }}
+          className="mt-8 sm:mt-10"
+        >
+
+          <CofreRegalos />
+
+        </motion.div>
+
+        {/* ======================================
+            OPCIÓN DE REGALO
+        ====================================== */}
+
+        <motion.div
+          variants={animacion}
+          initial="oculto"
+          whileInView="visible"
+          viewport={{
+            once: true,
+            amount: 0.15,
+          }}
+          className="mt-6 sm:mt-8"
+        >
+
+          {/* OBSEQUIO EN EFECTIVO */}
+
+          <h3
+            className="
+              xv-regalos-serif
+              text-[29px]
+              font-semibold
+              leading-tight
+              tracking-wide
+              text-[#F6F3EE]
+              sm:text-[38px]
+              md:text-[44px]
+            "
+          >
+            {informacion.tipoRegalo}
+          </h3>
+
+          {/* LÍNEA DECORATIVA */}
+
+          <div
+            aria-hidden="true"
+            className="
+              mx-auto mt-5
+              h-px w-20
+              bg-[#F6F3EE]/50
+              sm:w-28
             "
           />
 
-          {/* ======================================
-              MENSAJE PRINCIPAL
-          ====================================== */}
+          {/* MENSAJE PRINCIPAL */}
 
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            viewport={{ once: true }}
-          >
-            <p
-              className="
-                mx-auto
-                mt-10
-                max-w-2xl
-                font-playfair
-                text-lg
-                leading-9
-                text-[#40576B]
-                sm:text-xl
-                sm:leading-10
-              "
-            >
-              {informacion.descripcion}
-            </p>
-
-            {/* DETALLES DE REGALO */}
-
-            <div
-              className="
-                mx-auto
-                mt-9
-                flex max-w-md
-                flex-col
-                items-center
-                justify-center
-                gap-4
-                sm:flex-row
-              "
-            >
-              <div
-                className="
-                  flex
-                  items-center
-                  gap-3
-                  rounded-full
-                  border border-[#A9C5D8]/60
-                  bg-[#F7FAFC]/80
-                  px-5
-                  py-3
-                  text-[#40576B]
-                "
-              >
-                <Gift
-                  size={19}
-                  strokeWidth={1.5}
-                  className="text-[#8E744F]"
-                />
-
-                <span className="font-playfair text-sm">
-                  Regalos físicos
-                </span>
-              </div>
-
-              <div
-                className="
-                  flex
-                  items-center
-                  gap-3
-                  rounded-full
-                  border border-[#A9C5D8]/60
-                  bg-[#F7FAFC]/80
-                  px-5
-                  py-3
-                  text-[#40576B]
-                "
-              >
-                <Heart
-                  size={19}
-                  strokeWidth={1.5}
-                  className="text-[#8E744F]"
-                />
-
-                <span className="font-playfair text-sm">
-                  Transferencia bancaria
-                </span>
-              </div>
-            </div>
-
-            {/* ======================================
-                BOTÓN DATOS BANCARIOS
-            ====================================== */}
-
-            <motion.button
-              type="button"
-              onClick={() => setMostrarModal(true)}
-              whileHover={{
-                scale: 1.05,
-                y: -3,
-              }}
-              whileTap={{ scale: 0.97 }}
-              className="
-                mt-12
-                inline-flex
-                items-center
-                justify-center
-                gap-3
-                rounded-full
-                bg-[#40576B]
-                px-9
-                py-4
-                font-playfair
-                text-base
-                text-[#F7FAFC]
-                shadow-[0_15px_35px_rgba(64,87,107,0.20)]
-                transition-colors
-                duration-300
-                hover:bg-[#536F85]
-                sm:text-lg
-              "
-            >
-              <Gift
-                size={20}
-                strokeWidth={1.5}
-              />
-
-              Ver datos bancarios
-            </motion.button>
-
-            {/* FRASE FINAL */}
-
-            <p
-              className="
-                mx-auto
-                mt-10
-                max-w-md
-                font-playfair
-                text-base
-                italic
-                leading-relaxed
-                text-[#40576B]/80
-                sm:text-lg
-              "
-            >
-              {informacion.fraseFinal}
-            </p>
-
-            {/* FIRMA */}
-
-            <p
-              className="
-                mt-6
-                font-cursiveDancing
-                text-3xl
-                text-[#40576B]
-                sm:text-4xl
-              "
-            >
-              Con cariño, Darla
-            </p>
-          </motion.div>
-        </div>
-
-        {/* LÍNEA INFERIOR */}
-
-        <div
-          className="
-            absolute bottom-0 left-1/2
-            h-[3px] w-28
-            -translate-x-1/2
-            bg-[#C8AD85]
-          "
-        />
-      </motion.div>
-
-      {/* ======================================
-          MODAL DE DATOS BANCARIOS
-      ====================================== */}
-
-      <AnimatePresence>
-        {mostrarModal && (
-          <motion.div
+          <p
             className="
-              fixed inset-0
-              z-[9999]
-              flex
-              items-center
-              justify-center
-              bg-black/75
-              px-5
-              backdrop-blur-xl
+              xv-regalos-serif
+              mx-auto mt-7
+              max-w-xl
+              text-[22px]
+              font-medium
+              leading-relaxed
+              text-[#F6F3EE]
+              sm:text-[27px]
             "
-            onClick={() => setMostrarModal(false)}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
           >
-            {/* TARJETA BANCARIA */}
+            {informacion.descripcion}
+          </p>
 
-            <motion.div
-              role="dialog"
-              aria-modal="true"
-              aria-label="Datos bancarios"
-              onClick={(e) => e.stopPropagation()}
-              initial={{
-                scale: 0.85,
-                opacity: 0,
-                y: 60,
-              }}
-              animate={{
-                scale: 1,
-                opacity: 1,
-                y: 0,
-              }}
-              exit={{
-                scale: 0.85,
-                opacity: 0,
-                y: 60,
-              }}
-              transition={{ duration: 0.35 }}
-              className="
-                relative
-                w-full
-                max-w-[380px]
-                rounded-[2rem]
-                border border-[#C8AD85]/50
-                bg-[#40576B]
-                p-8
-                text-[#F7FAFC]
-                shadow-[0_30px_80px_rgba(0,0,0,0.4)]
-              "
-            >
-              {/* CERRAR */}
+          {/* INFORMACIÓN DEL COFRE */}
 
-              <button
-                type="button"
-                onClick={() => setMostrarModal(false)}
-                aria-label="Cerrar datos bancarios"
-                className="
-                  absolute
-                  right-5
-                  top-5
-                  text-[#F7FAFC]
-                  transition-colors
-                  hover:text-[#C8AD85]
-                "
-              >
-                <X size={25} />
-              </button>
+          <p
+            className="
+              xv-regalos-serif
+              mx-auto mt-6
+              max-w-xl
+              text-[21px]
+              font-medium
+              leading-relaxed
+              text-[#F6F3EE]
+              sm:text-[25px]
+            "
+          >
+            Si deseas tener un detalle conmigo,
+            durante la celebración encontrarás
+            un{" "}
 
-              {/* ICONO */}
+            <strong className="font-semibold">
+              cofre
+            </strong>
 
-              <div
-                className="
-                  mb-6
-                  flex h-14 w-14
-                  items-center
-                  justify-center
-                  rounded-full
-                  border border-[#C8AD85]/50
-                  bg-[#F7FAFC]/10
-                "
-              >
-                <Gift
-                  size={26}
-                  strokeWidth={1.3}
-                  className="text-[#C8AD85]"
-                />
-              </div>
+            {" "}donde podrás depositar tu{" "}
 
-              {/* BANCO */}
+            <strong className="font-semibold">
+              obsequio en efectivo.
+            </strong>
+          </p>
 
-              <p
-                className="
-                  mb-2
-                  text-xs
-                  uppercase
-                  tracking-[0.2em]
-                  text-[#C8AD85]
-                "
-              >
-                Datos para transferencia
-              </p>
+        </motion.div>
 
-              <h3
-                className="
-                  font-playfair
-                  text-3xl
-                  text-[#F7FAFC]
-                "
-              >
-                {datosBancarios.banco}
-              </h3>
+        {/* ======================================
+            FRASE FINAL
+        ====================================== */}
 
-              {/* DECORACIÓN */}
+        <motion.div
+          variants={animacion}
+          initial="oculto"
+          whileInView="visible"
+          viewport={{
+            once: true,
+            amount: 0.15,
+          }}
+          className="mt-10 sm:mt-14"
+        >
 
-              <div
-                className="
-                  mt-6
-                  h-8 w-12
-                  rounded-md
-                  border border-[#C8AD85]/60
-                  bg-[#C8AD85]
-                "
-              />
+          {/* ORNAMENTO */}
 
-              {/* NÚMERO */}
+          <Ornamento />
 
-              <p
-                className="
-                  mt-8
-                  break-all
-                  font-playfair
-                  text-lg
-                  tracking-[0.12em]
-                  text-[#F7FAFC]
-                "
-              >
-                {datosBancarios.numero}
-              </p>
+          {/* AGRADECIMIENTO */}
 
-              {/* TITULAR */}
+          <p
+            className="
+              xv-regalos-serif
+              mx-auto mt-8
+              max-w-lg
+              text-[22px]
+              italic
+              leading-relaxed
+              text-[#F6F3EE]
+              sm:text-[26px]
+            "
+          >
+            {informacion.fraseFinal}
+          </p>
 
-              <p
-                className="
-                  mt-7
-                  text-sm
-                  text-[#DFEAF2]/75
-                "
-              >
-                Titular
-              </p>
+  
 
-              <p
-                className="
-                  mt-2
-                  font-playfair
-                  text-lg
-                  text-[#F7FAFC]
-                "
-              >
-                {datosBancarios.titular}
-              </p>
+        </motion.div>
 
-              {/* BOTÓN COPIAR */}
+      </div>
 
-              <button
-                type="button"
-                onClick={copiarCuenta}
-                className="
-                  mt-9
-                  flex
-                  w-full
-                  items-center
-                  justify-center
-                  gap-3
-                  rounded-full
-                  bg-[#C8AD85]
-                  py-3
-                  font-semibold
-                  text-[#40576B]
-                  transition-colors
-                  hover:bg-[#D9C29E]
-                "
-              >
-                {copiado ? (
-                  <>
-                    <Check size={19} />
-                    Número copiado
-                  </>
-                ) : (
-                  <>
-                    <Copy size={19} />
-                    Copiar número
-                  </>
-                )}
-              </button>
-
-              {/* MENSAJE */}
-
-              <p
-                className="
-                  mt-6
-                  text-center
-                  font-playfair
-                  text-sm
-                  italic
-                  text-[#DFEAF2]/80
-                "
-              >
-                Gracias por tu cariño y tus buenos deseos.
-              </p>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </section>
   );
 };

@@ -1,711 +1,721 @@
+"use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import {
   Heart,
-  Sparkles,
-  Send,
+  Ticket,
   CheckCircle2,
-  Flower2,
+  XCircle,
+  LockKeyhole,
+  Send,
 } from "lucide-react";
 
 // ==========================================
-// CONFIGURACIÓN EDITABLE - WEDLY XV CLÁSICO
+// CONFIGURACIÓN
 // ==========================================
 
-// ENLACE DE GOOGLE APPS SCRIPT
-// Conservamos el enlace original.
+const URL_CONFIRMACION = "https://script.google.com/macros/s/AKfycbwawBwNn8fDRI069iAXkbRCs8J_1ap1DyY8o7eYljVhN_kQ9_LhvUWxwEB9vSNlYR73/exec";
 
-const URL_CONFIRMACION =
-  "https://script.google.com/macros/s/AKfycbxklU9PTlqxkcu9pBUfWYhByQZ_7kJWuFENeeQhlEW-C6eh2cVbTK3z2AbMJiWVL1ME/exec";
+const NOMBRE = "Karla Larissa";
+
+const campo =
+  "w-full rounded-lg border border-[#6482AC]/50 bg-white px-4 py-3 text-base text-[#36547C] outline-none focus:ring-2 focus:ring-[#6482AC]/30 disabled:opacity-60";
+
+const boton =
+  "flex w-full items-center justify-center gap-2 rounded-full bg-[#36547C] px-5 py-4 text-lg font-semibold text-[#F6F3EE] transition hover:bg-[#284465] disabled:cursor-not-allowed disabled:opacity-60";
+
+// ==========================================
+// DECODIFICAR INVITACIÓN
+// ==========================================
+
+function decodificar(codigo) {
+  try {
+    const base64 = codigo
+      .replace(/-/g, "+")
+      .replace(/_/g, "/");
+
+    const bytes = Uint8Array.from(
+      atob(base64),
+      (c) => c.charCodeAt(0)
+    );
+
+    const datos = JSON.parse(
+      new TextDecoder().decode(bytes)
+    );
+
+    if (
+      !datos ||
+      typeof datos.id !== "string" ||
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(datos.id) ||
+      typeof datos.nombre !== "string" ||
+      !datos.nombre.trim() ||
+      datos.nombre.length > 160 ||
+      !Number.isInteger(datos.pases) ||
+      datos.pases < 1 ||
+      datos.pases > 100
+    ) {
+      return null;
+    }
+
+    return datos;
+
+  } catch {
+    return null;
+  }
+}
+
+// ==========================================
+// CONEXIÓN CON GOOGLE SHEETS
+// ==========================================
+
+async function api(datos) {
+  if (!URL_CONFIRMACION.startsWith("https://")) {
+    throw new Error(
+      "Falta configurar la URL de confirmación."
+    );
+  }
+
+  const respuesta = await fetch(
+    URL_CONFIRMACION,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "text/plain;charset=UTF-8",
+      },
+      body: JSON.stringify(datos),
+    }
+  );
+
+  if (!respuesta.ok) {
+    throw new Error(
+      "No se pudo conectar con el registro."
+    );
+  }
+
+  return await respuesta.json();
+}
+
+// ==========================================
+// ORNAMENTO
+// ==========================================
+
+function Ornamento() {
+  return (
+    <div
+      aria-hidden="true"
+      className="my-7 flex items-center justify-center gap-3 text-[#6482AC]"
+    >
+      <span className="h-px w-16 bg-[#6482AC]/60" />
+
+      <svg
+        width="46"
+        height="18"
+        viewBox="0 0 46 18"
+        fill="none"
+      >
+        <path
+          d="
+            M23 3 29 9 23 15 17 9Z
+            M17 9C10 1 3 4 6 9S13 12 17 9
+            M29 9C36 1 43 4 40 9S33 12 29 9
+          "
+          stroke="currentColor"
+        />
+      </svg>
+
+      <span className="h-px w-16 bg-[#6482AC]/60" />
+    </div>
+  );
+}
+
+// ==========================================
+// ESQUINAS DECORATIVAS
+// ==========================================
+
+function Esquina({ className }) {
+  return (
+    <svg
+      viewBox="0 0 100 100"
+      fill="none"
+      aria-hidden="true"
+      className={`
+        pointer-events-none absolute
+        w-[65px] text-[#6482AC]
+        opacity-70 sm:w-[95px]
+        ${className}
+      `}
+    >
+      <g
+        stroke="currentColor"
+        strokeWidth="1"
+        strokeLinecap="round"
+      >
+        <path d="M2 98 V2 H98" />
+        <path d="M2 65 C38 65 65 38 65 2" />
+        <path d="M2 40 C25 48 48 25 40 2" />
+        <path d="M2 22 C15 28 28 15 22 2" />
+        <path d="M7 7 C37 0 40 40 7 7" />
+        <path d="M13 56 C35 51 51 35 56 13" />
+      </g>
+    </svg>
+  );
+}
 
 // ==========================================
 // COMPONENTE PRINCIPAL
 // ==========================================
 
-const Confirmacion = () => {
-  const [nombreInvitado, setNombreInvitado] = useState("");
-  const [mensajeInvitado, setMensajeInvitado] = useState("");
+export default function Confirmacion() {
+
+  const [invitacion, setInvitacion] = useState(null);
+  const [registro, setRegistro] = useState(null);
+
+  const [cargando, setCargando] = useState(true);
+  const [verificado, setVerificado] = useState(false);
+  const [reintento, setReintento] = useState(0);
+
   const [asistencia, setAsistencia] = useState("");
-  const [invitados, setInvitados] = useState("");
+  const [cantidad, setCantidad] = useState("");
+  const [mensaje, setMensaje] = useState("");
+
   const [error, setError] = useState("");
   const [enviando, setEnviando] = useState(false);
-  const [enviado, setEnviado] = useState(false);
 
-  // ==========================================
+  // ========================================
+  // LEER DATOS DEL GENERADOR
+  // ========================================
+
+  useEffect(() => {
+    let activo = true;
+
+    async function consultar() {
+      setCargando(true);
+      setVerificado(false);
+      setError("");
+
+      const codigo = new URLSearchParams(
+        window.location.search
+      ).get("invitacion");
+
+      if (!codigo) {
+        setInvitacion(null);
+        setCargando(false);
+        return;
+      }
+
+      const datos = decodificar(codigo);
+
+      if (!datos) {
+        setInvitacion(null);
+        setError("El enlace de invitación no es válido.");
+        setCargando(false);
+        return;
+      }
+
+      setInvitacion(datos);
+      setCantidad(String(datos.pases));
+
+      try {
+        const r = await api({
+          accion: "consultar",
+          id: datos.id,
+        });
+
+        if (!activo) return;
+
+        if (!r.ok) {
+          throw new Error(r.mensaje);
+        }
+
+        setRegistro(
+          r.respondido ? r.registro : null
+        );
+
+        setVerificado(true);
+
+      } catch (e) {
+        if (activo) {
+          setError(
+            e.message ||
+              "No se pudo verificar la invitación."
+          );
+        }
+
+      } finally {
+        if (activo) {
+          setCargando(false);
+        }
+      }
+    }
+
+    consultar();
+
+    return () => {
+      activo = false;
+    };
+
+  }, [reintento]);
+
+  // ========================================
   // ENVIAR CONFIRMACIÓN
-  // ==========================================
+  // ========================================
 
-  const enviarConfirmacion = async (e) => {
+  async function enviar(e) {
     e.preventDefault();
 
-    if (!nombreInvitado.trim() || !asistencia) {
-      setError(
-        "Completa tu nombre y confirma tu asistencia."
-      );
+    if (
+      !invitacion ||
+      !verificado ||
+      registro ||
+      enviando
+    ) {
       return;
     }
 
+    const asiste = asistencia === "si";
+
+    const confirmados = asiste
+      ? Number(cantidad)
+      : 0;
+
     if (
-      asistencia === "Sí asistiré" &&
+      !asistencia ||
       (
-        !invitados ||
-        !Number.isInteger(Number(invitados)) ||
-        Number(invitados) < 1
+        asiste &&
+        (
+          !Number.isInteger(confirmados) ||
+          confirmados < 1 ||
+          confirmados > invitacion.pases
+        )
       )
     ) {
-      setError("Indica el número de invitados.");
+      setError(
+        "Selecciona una cantidad válida de asistentes."
+      );
       return;
     }
 
     setError("");
     setEnviando(true);
-    setEnviado(false);
-
-    const data = {
-      nombre: nombreInvitado.trim(),
-      asistencia,
-      invitados:
-        asistencia === "Sí asistiré" ? invitados : "0",
-      mensaje: mensajeInvitado.trim(),
-    };
 
     try {
-      const respuesta = await fetch(URL_CONFIRMACION, {
-        method: "POST",
-        body: JSON.stringify(data),
+      const r = await api({
+        accion: "confirmar",
+        id: invitacion.id,
+        nombre: invitacion.nombre,
+        pases: invitacion.pases,
+        asiste,
+        confirmados,
+        mensaje: mensaje.trim(),
       });
 
-      if (!respuesta.ok) {
-        throw new Error(
-          "No se pudo completar la solicitud."
+      if (
+        r.ok ||
+        r.codigo === "YA_RESPONDIO"
+      ) {
+        setRegistro(r.registro);
+      } else {
+        setError(r.mensaje);
+      }
+
+    } catch {
+      // Consultar si se guardó la respuesta
+      // antes de permitir otro intento.
+
+      try {
+        const r = await api({
+          accion: "consultar",
+          id: invitacion.id,
+        });
+
+        if (!r.ok) {
+          throw new Error(r.mensaje);
+        }
+
+        if (r.respondido) {
+          setRegistro(r.registro);
+        } else {
+          setError(
+            "No se pudo registrar tu respuesta. Intenta nuevamente."
+          );
+        }
+
+      } catch {
+        setVerificado(false);
+
+        setError(
+          "No se pudo verificar el envío. Vuelve a consultar tu invitación."
         );
       }
 
-      setEnviado(true);
-
-      setNombreInvitado("");
-      setMensajeInvitado("");
-      setAsistencia("");
-      setInvitados("");
-    } catch (error) {
-      console.error(
-        "Error al enviar confirmación:",
-        error
-      );
-
-      setError(
-        "Hubo un error al enviar. Intenta nuevamente."
-      );
     } finally {
       setEnviando(false);
     }
-  };
+  }
 
-  // ==========================================
-  // ESTILOS REUTILIZABLES
-  // ==========================================
+  const datosVisibles = registro || invitacion;
 
-  const estiloCampo = `
-    w-full
-    bg-[#F7FAFC]
-    border border-[#A9C5D8]/65
-    rounded-2xl
-    px-5 py-4
-    text-[#40576B]
-    placeholder:text-[#40576B]/45
-    outline-none
-    transition-all duration-300
-    focus:border-[#C8AD85]
-    focus:ring-2
-    focus:ring-[#C8AD85]/25
-  `;
+  // ========================================
+  // DISEÑO PRINCIPAL
+  // ========================================
 
   return (
     <section
+      id="confirmacion"
       className="
-        relative
-        w-full
-        overflow-hidden
-        bg-[#40576B]
-        px-5
-        py-20
-        sm:py-28
+        relative w-full overflow-hidden
+        bg-[#F6F3EE] px-7 py-20
+        text-center text-[#36547C]
+        sm:px-12 sm:py-28
       "
     >
 
-      {/* ======================================
-          DECORACIONES DE FONDO
-      ====================================== */}
+      <style>{`
+        @import url("https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Cormorant+Garamond:wght@400;500;600&display=swap");
+
+        .xv-rsvp-script {
+          font-family: "Pinyon Script", cursive;
+        }
+
+        .xv-rsvp-serif {
+          font-family: "Cormorant Garamond", Georgia, serif;
+        }
+      `}</style>
+
+      {/* MARCO */}
 
       <div
-        className="
-          pointer-events-none
-          absolute -left-36 top-16
-          h-80 w-80
-          rounded-full
-          border border-[#A9C5D8]/20
-        "
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-4 border border-[#6482AC]/35 sm:inset-6"
       />
 
-      <div
-        className="
-          pointer-events-none
-          absolute -right-36 bottom-16
-          h-80 w-80
-          rounded-full
-          border border-[#C8AD85]/20
-        "
-      />
+      <Esquina className="left-5 top-5 sm:left-7 sm:top-7" />
 
-      <div
-        className="
-          pointer-events-none
-          absolute -left-32 -top-32
-          h-96 w-96
-          rounded-full
-          bg-[#A9C5D8]/10
-          blur-3xl
-        "
-      />
+      <Esquina className="right-5 top-5 -scale-x-100 sm:right-7 sm:top-7" />
 
-      <div
-        className="
-          pointer-events-none
-          absolute -right-32 -bottom-32
-          h-96 w-96
-          rounded-full
-          bg-[#C8AD85]/10
-          blur-3xl
-        "
-      />
+      <Esquina className="bottom-5 left-5 -scale-y-100 sm:bottom-7 sm:left-7" />
 
-      <Sparkles
-        size={25}
-        strokeWidth={1}
-        className="
-          absolute left-8 top-12
-          text-[#C8AD85]/60
-        "
-      />
-
-      <Sparkles
-        size={22}
-        strokeWidth={1}
-        className="
-          absolute bottom-12 right-8
-          text-[#C8AD85]/60
-        "
-      />
-
-      {/* ======================================
-          TARJETA PRINCIPAL
-      ====================================== */}
+      <Esquina className="bottom-5 right-5 rotate-180 sm:bottom-7 sm:right-7" />
 
       <motion.div
-        initial={{ opacity: 0, y: 55 }}
+        initial={{ opacity: 0, y: 25 }}
         whileInView={{ opacity: 1, y: 0 }}
-        transition={{
-          duration: 0.9,
-          ease: [0.22, 1, 0.36, 1],
-        }}
         viewport={{ once: true }}
-        className="
-          relative z-10
-          mx-auto
-          w-full
-          max-w-3xl
-          overflow-hidden
-          rounded-tl-[4rem]
-          rounded-br-[4rem]
-          rounded-tr-2xl
-          rounded-bl-2xl
-          border border-[#C8AD85]/45
-          bg-[#F7FAFC]
-          px-6 py-12
-          shadow-[0_25px_70px_rgba(0,0,0,0.22)]
-          sm:px-12
-          sm:py-16
-        "
+        transition={{ duration: 0.8 }}
+        className="relative mx-auto max-w-xl"
       >
 
-        {/* LÍNEA SUPERIOR */}
+        {/* ENCABEZADO */}
 
-        <div
-          className="
-            absolute top-0 left-1/2
-            h-[3px] w-28
-            -translate-x-1/2
-            bg-[#C8AD85]
-          "
+        <Heart
+          size={40}
+          strokeWidth={1.2}
+          className="mx-auto mb-6 text-[#6482AC]"
         />
 
-        {/* DECORACIONES DE ESQUINAS */}
+        <h2 className="xv-rsvp-script text-[clamp(2.8rem,9vw,4.6rem)] leading-tight">
+          Confirma tu asistencia
+        </h2>
 
-        <div
-          className="
-            pointer-events-none
-            absolute -top-16 -right-16
-            h-44 w-44
-            rounded-full
-            border border-[#A9C5D8]/30
-          "
-        />
+        <Ornamento />
 
-        <div
-          className="
-            pointer-events-none
-            absolute -top-9 -right-9
-            h-28 w-28
-            rounded-full
-            border border-[#C8AD85]/30
-          "
-        />
+        <p className="xv-rsvp-serif text-xl leading-relaxed sm:text-2xl">
+          Me llenará de alegría compartir mis XV
+          años contigo. Confirma tu asistencia
+          para que podamos preparar cada detalle
+          con cariño.
+        </p>
 
-        {/* ======================================
-            ENCABEZADO
-        ====================================== */}
+        {/* CARGANDO */}
 
-        <motion.div
-          initial={{ opacity: 0, y: 25 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8 }}
-          className="relative z-10 text-center"
-        >
+        {cargando ? (
 
-          {/* ICONO PRINCIPAL */}
-
-          <div
-            className="
-              mx-auto mb-7
-              flex h-16 w-16
-              items-center
-              justify-center
-              rounded-full
-              border border-[#C8AD85]/50
-              bg-[#DFEAF2]
-            "
-          >
-            <Heart
-              size={29}
-              strokeWidth={1.3}
-              className="text-[#40576B]"
-            />
-          </div>
-
-          {/* SUBTÍTULO */}
-
-          <p
-            className="
-              text-xs
-              font-semibold
-              uppercase
-              tracking-[0.35em]
-              text-[#9A7E55]
-              sm:text-sm
-            "
-          >
-            RSVP · Mis XV Años
+          <p role="status" className="mt-10">
+            Consultando tu invitación...
           </p>
 
-          {/* TÍTULO */}
+        ) : !invitacion ? (
 
-          <h2
-            className="
-              mt-5
-              font-cursiveDancing
-              text-5xl
-              leading-tight
-              text-[#40576B]
-              sm:text-6xl
-              md:text-7xl
-            "
-          >
-            Confirma tu asistencia
-          </h2>
-
-          {/* SEPARADOR */}
-
-          <div
-            className="
-              mx-auto my-8
-              flex items-center
-              justify-center
-              gap-4
-            "
-          >
-            <span className="h-px w-14 bg-[#C8AD85]" />
-
-            <Flower2
-              size={19}
-              strokeWidth={1.2}
-              className="text-[#C8AD85]"
-            />
-
-            <span className="h-px w-14 bg-[#C8AD85]" />
-          </div>
-
-          {/* DESCRIPCIÓN */}
-
-          <p
-            className="
-              mx-auto
-              max-w-xl
-              font-playfair
-              text-base
-              leading-relaxed
-              text-[#40576B]/85
-              sm:text-lg
-            "
-          >
-            Estoy muy emocionada de celebrar mis XV años
-            y me encantaría compartir este momento
-            tan especial contigo.
-            Por favor, confirma tu asistencia
-            para que podamos preparar todo con cariño.
+          <p className="mt-10 rounded-lg border border-[#6482AC]/40 p-5">
+            {error ||
+              "Abre el enlace personalizado que recibiste para confirmar tu asistencia."}
           </p>
 
-          {/* FIRMA */}
+        ) : (
 
-          <p
-            className="
-              mt-6
-              font-cursiveDancing
-              text-3xl
-              text-[#C8AD85]
-              sm:text-4xl
-            "
-          >
-            Con cariño, Darla
-          </p>
+          <>
 
-        </motion.div>
+            {/* NOMBRE Y PASES */}
 
-        {/* ======================================
-            FORMULARIO
-        ====================================== */}
+            <div className="mx-auto mt-10 rounded-2xl border border-[#6482AC]/45 bg-white/55 p-6 sm:p-8">
 
-        <form
-          onSubmit={enviarConfirmacion}
-          className="
-            relative z-10
-            mx-auto
-            mt-12
-            max-w-xl
-            space-y-6
-          "
-        >
+              <Ticket
+                size={34}
+                strokeWidth={1.2}
+                className="mx-auto mb-3 text-[#6482AC]"
+              />
 
-          {/* ======================================
-              NOMBRE DEL INVITADO
-          ====================================== */}
+              <p className="xv-rsvp-serif text-sm font-semibold uppercase tracking-[.2em]">
+                Invitación para
+              </p>
 
-          <div>
-            <label
-              htmlFor="nombreInvitado"
-              className="
-                mb-3 block
-                text-sm font-medium
-                text-[#40576B]
-              "
-            >
-              Nombre y apellido
-            </label>
+              <p className="xv-rsvp-serif mt-2 break-words text-3xl font-semibold">
+                {datosVisibles.nombre}
+              </p>
 
-            <input
-              id="nombreInvitado"
-              type="text"
-              placeholder="Escribe tu nombre completo"
-              autoComplete="name"
-              value={nombreInvitado}
-              onChange={(e) =>
-                setNombreInvitado(e.target.value)
-              }
-              className={estiloCampo}
-            />
-          </div>
-
-          {/* ======================================
-              ASISTENCIA
-          ====================================== */}
-
-          <div>
-            <p
-              className="
-                mb-4
-                text-sm font-medium
-                text-[#40576B]
-              "
-            >
-              ¿Me acompañarás en mis XV años?
-            </p>
-
-            <div
-              className="
-                grid grid-cols-1
-                gap-4
-                sm:grid-cols-2
-              "
-            >
-
-              {/* SÍ ASISTIRÉ */}
-
-              <button
-                type="button"
-                aria-pressed={
-                  asistencia === "Sí asistiré"
-                }
-                onClick={() => {
-                  setAsistencia("Sí asistiré");
-                  setError("");
-                  setEnviado(false);
-                }}
-                className={`
-                  rounded-2xl
-                  border
-                  px-5 py-4
-                  font-playfair
-                  text-lg
-                  transition-all duration-300
-                  ${
-                    asistencia === "Sí asistiré"
-                      ? "border-[#40576B] bg-[#40576B] text-[#F7FAFC] shadow-lg"
-                      : "border-[#A9C5D8]/65 bg-[#DFEAF2] text-[#40576B] hover:border-[#C8AD85]"
-                  }
-                `}
-              >
-                Sí asistiré
-              </button>
-
-              {/* NO ASISTIRÉ */}
-
-              <button
-                type="button"
-                aria-pressed={
-                  asistencia === "No podré asistir"
-                }
-                onClick={() => {
-                  setAsistencia("No podré asistir");
-                  setInvitados("");
-                  setError("");
-                  setEnviado(false);
-                }}
-                className={`
-                  rounded-2xl
-                  border
-                  px-5 py-4
-                  font-playfair
-                  text-lg
-                  transition-all duration-300
-                  ${
-                    asistencia === "No podré asistir"
-                      ? "border-[#40576B] bg-[#40576B] text-[#F7FAFC] shadow-lg"
-                      : "border-[#A9C5D8]/65 bg-[#DFEAF2] text-[#40576B] hover:border-[#C8AD85]"
-                  }
-                `}
-              >
-                No asistiré
-              </button>
+              <p className="xv-rsvp-serif mt-3 text-xl">
+                Hemos reservado{" "}
+                <strong>{datosVisibles.pases}</strong>
+                {" "}
+                {datosVisibles.pases === 1
+                  ? "lugar"
+                  : "lugares"}
+                {" "}para ti.
+              </p>
 
             </div>
-          </div>
 
-          {/* ======================================
-              NÚMERO DE INVITADOS
-          ====================================== */}
+            {/* RESPUESTA YA REGISTRADA */}
 
-          {asistencia === "Sí asistiré" && (
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.3 }}
-            >
-              <label
-                htmlFor="numeroInvitados"
-                className="
-                  mb-3 block
-                  text-sm font-medium
-                  text-[#40576B]
-                "
+            {registro ? (
+
+              <div
+                role="status"
+                className="mt-7 rounded-xl border border-[#6482AC]/40 bg-white/50 px-5 py-7"
               >
-                Número de invitados
-              </label>
 
-              <input
-                id="numeroInvitados"
-                type="number"
-                min="1"
-                step="1"
-                placeholder="¿Cuántas personas asistirán?"
-                value={invitados}
-                onChange={(e) =>
-                  setInvitados(e.target.value)
-                }
-                className={estiloCampo}
-              />
-            </motion.div>
-          )}
+                {registro.estado === "Confirmada" ? (
+                  <CheckCircle2
+                    className="mx-auto mb-3"
+                    size={36}
+                  />
+                ) : (
+                  <LockKeyhole
+                    className="mx-auto mb-3"
+                    size={36}
+                  />
+                )}
 
-          {/* ======================================
-              MENSAJE PARA DARLA
-          ====================================== */}
+                <h3 className="xv-rsvp-serif text-2xl font-semibold">
+                  {registro.estado === "Confirmada"
+                    ? "¡Asistencia confirmada!"
+                    : "Respuesta registrada"}
+                </h3>
 
-          <div>
-            <label
-              htmlFor="mensajeInvitado"
-              className="
-                mb-3 block
-                text-sm font-medium
-                text-[#40576B]
-              "
-            >
-              Mensaje para Darla
+                <p className="mt-3">
+                  {registro.estado === "Confirmada"
+                    ? `Asistentes confirmados: ${registro.confirmados}.`
+                    : "Registramos que no podrás asistir."}
+                </p>
 
-              <span
-                className="
-                  ml-2
-                  text-[#40576B]/50
-                "
-              >
-                (Opcional)
-              </span>
-            </label>
+                <p className="mt-3 text-sm">
+                  Tu respuesta quedó registrada
+                  y ya no puede modificarse.
+                </p>
 
-            <textarea
-              id="mensajeInvitado"
-              placeholder="Déjame unas palabras bonitas para mis XV años..."
-              value={mensajeInvitado}
-              onChange={(e) =>
-                setMensajeInvitado(e.target.value)
-              }
-              rows={4}
-              className={`${estiloCampo} resize-none`}
-            />
-          </div>
+              </div>
 
-          {/* ======================================
-              MENSAJE DE ERROR
-          ====================================== */}
+            ) : !verificado ? (
 
-          {error && (
-            <motion.p
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              role="alert"
-              className="
-                rounded-xl
-                border border-[#C8AD85]/50
-                bg-[#DFEAF2]
-                px-4 py-3
-                text-sm
-                text-[#40576B]
-              "
-            >
-              {error}
-            </motion.p>
-          )}
+              <div className="mt-7 space-y-4">
 
-          {/* ======================================
-              MENSAJE DE ÉXITO
-          ====================================== */}
+                <p role="alert">{error}</p>
 
-          {enviado && (
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              role="status"
-              className="
-                flex
-                items-center
-                gap-3
-                rounded-xl
-                border border-[#A9C5D8]/60
-                bg-[#DFEAF2]
-                px-4 py-4
-                text-sm
-                text-[#40576B]
-              "
-            >
-              <CheckCircle2
-                size={22}
-                className="
-                  shrink-0
-                  text-[#40576B]
-                "
-              />
+                <button
+                  type="button"
+                  className={boton}
+                  onClick={() =>
+                    setReintento((v) => v + 1)
+                  }
+                >
+                  Volver a consultar
+                </button>
 
-              <span>
-                ¡Tu confirmación fue enviada correctamente!
-                Gracias por ser parte de mis XV años.
-              </span>
-            </motion.div>
-          )}
+              </div>
 
-          {/* ======================================
-              BOTÓN DE ENVÍO
-          ====================================== */}
-
-          <motion.button
-            type="submit"
-            disabled={enviando}
-            whileHover={
-              enviando ? {} : { scale: 1.02 }
-            }
-            whileTap={
-              enviando ? {} : { scale: 0.98 }
-            }
-            className="
-              flex
-              w-full
-              items-center
-              justify-center
-              gap-3
-              rounded-full
-              bg-[#40576B]
-              px-8 py-4
-              font-playfair
-              text-lg
-              text-[#F7FAFC]
-              shadow-[0_15px_35px_rgba(64,87,107,0.25)]
-              transition-colors duration-300
-              hover:bg-[#536F85]
-              disabled:cursor-not-allowed
-              disabled:opacity-60
-            "
-          >
-            {enviando ? (
-              "Enviando..."
             ) : (
-              <>
-                <Send
-                  size={20}
-                  strokeWidth={1.6}
-                />
 
-                Enviar confirmación
-              </>
+              /* FORMULARIO */
+
+              <form
+                onSubmit={enviar}
+                className="mt-8 space-y-6 text-left"
+              >
+
+                <fieldset
+                  disabled={enviando}
+                  className="space-y-3"
+                >
+
+                  <legend className="mb-3 font-medium">
+                    ¿Me acompañarás en mis XV años?
+                  </legend>
+
+                  <div className="grid gap-3 sm:grid-cols-2">
+
+                    {[
+                      {
+                        valor: "si",
+                        texto: "Sí asistiré",
+                        Icono: CheckCircle2,
+                      },
+                      {
+                        valor: "no",
+                        texto: "No podré asistir",
+                        Icono: XCircle,
+                      },
+                    ].map(
+                      ({ valor, texto, Icono }) => (
+
+                        <button
+                          key={valor}
+                          type="button"
+                          aria-pressed={asistencia === valor}
+                          onClick={() => {
+                            setAsistencia(valor);
+                            setError("");
+                          }}
+                          className={`
+                            flex items-center justify-center
+                            gap-2 rounded-xl border
+                            px-4 py-4 transition
+                            ${
+                              asistencia === valor
+                                ? "border-[#36547C] bg-[#36547C] text-white"
+                                : "border-[#6482AC]/50 bg-white/70 hover:bg-[#BCCDE2]/40"
+                            }
+                          `}
+                        >
+                          <Icono size={18} />
+                          {texto}
+                        </button>
+
+                      )
+                    )}
+
+                  </div>
+
+                </fieldset>
+
+                {/* CANTIDAD DE ASISTENTES */}
+
+                {asistencia === "si" && (
+
+                  <div>
+
+                    <label
+                      htmlFor="xv-numero"
+                      className="mb-2 block font-medium"
+                    >
+                      ¿Cuántas personas asistirán en total?
+                    </label>
+
+                    <select
+                      id="xv-numero"
+                      className={campo}
+                      value={cantidad}
+                      disabled={enviando}
+                      required
+                      onChange={(e) =>
+                        setCantidad(e.target.value)
+                      }
+                    >
+
+                      {Array.from(
+                        { length: invitacion.pases },
+                        (_, i) => i + 1
+                      ).map((n) => (
+
+                        <option key={n} value={n}>
+                          {n}{" "}
+                          {n === 1
+                            ? "persona"
+                            : "personas"}
+                        </option>
+
+                      ))}
+
+                    </select>
+
+                    <p className="mt-2 text-sm">
+                      Incluye tu propio lugar en el total.
+                    </p>
+
+                  </div>
+
+                )}
+
+                {/* MENSAJE OPCIONAL */}
+
+                <div>
+
+                  <label
+                    htmlFor="xv-mensaje"
+                    className="mb-2 block font-medium"
+                  >
+                    Mensaje para Karla Larissa (opcional)
+                  </label>
+
+                  <textarea
+                    id="xv-mensaje"
+                    rows={4}
+                    maxLength={500}
+                    className={campo + " resize-y"}
+                    value={mensaje}
+                    disabled={enviando}
+                    onChange={(e) =>
+                      setMensaje(e.target.value)
+                    }
+                    placeholder="Déjame unas palabras bonitas..."
+                  />
+
+                </div>
+
+                <p className="text-center text-sm">
+                  Revisa tus datos. Solo podrás
+                  enviar una respuesta por invitación.
+                </p>
+
+                {error && (
+                  <p
+                    role="alert"
+                    className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800"
+                  >
+                    {error}
+                  </p>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={enviando || !asistencia}
+                  className={boton}
+                >
+                  <Send size={19} />
+
+                  {enviando
+                    ? "Enviando..."
+                    : "Enviar confirmación"}
+                </button>
+
+              </form>
+
             )}
-          </motion.button>
 
-        </form>
+          </>
 
-        {/* ======================================
-            LÍNEA DECORATIVA INFERIOR
-        ====================================== */}
+        )}
 
-        <div
-          className="
-            absolute bottom-0 left-1/2
-            h-[3px] w-28
-            -translate-x-1/2
-            bg-[#C8AD85]
-          "
-        />
+        {/* FIRMA */}
+
+        <Ornamento />
+
+        <p className="xv-rsvp-script text-[44px] leading-tight sm:text-[54px]">
+          {NOMBRE}
+        </p>
 
       </motion.div>
+
     </section>
   );
-};
-
-export default Confirmacion;
+}

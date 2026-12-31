@@ -1,226 +1,223 @@
 
+"use client";
+
 import React from "react";
 import { motion } from "framer-motion";
-import { Heart, Flower2, Sparkles } from "lucide-react";
+import { Heart, UsersRound } from "lucide-react";
 
 // ==========================================
-// INFORMACIÓN EDITABLE - WEDLY XV CLÁSICO
+// INFORMACIÓN EDITABLE - WEDLY XV PLUMBAGO
 // ==========================================
 
-// PADRES DE LA QUINCEAÑERA
+const NOMBRE = "Karla Larissa";
+
 const padres = {
   titulo: "Mis padres",
-  padre: "Fernando Sanchez",
-  madre: "Gabriela Morales",
+  padre: "Ángel Martinez",
+  madre: "Loreto Galindo",
 };
 
-// TEXTOS DE LA SECCIÓN
+const madrina = {
+  titulo: "Mi madrina de velación",
+  nombre: "Felipa Martinez",
+};
+
 const textos = {
-  subtitulo: "Con todo mi amor y gratitud",
-  titulo: "Mis queridos padres",
+  titulo: "Mis padres y madrina",
+
   descripcion:
-    "Detrás de cada uno de mis sueños están las personas que me han acompañado con amor, paciencia y dedicación. Hoy quiero agradecerles por ser parte de cada paso de mi vida.",
+    "Con la bendición de Dios y el amor de quienes me han acompañado en cada paso de mi vida.",
+
   fraseFinal:
-    "Gracias por enseñarme a soñar, por cuidar mis pasos y por llenar mi vida de amor. Este día tan especial también es de ustedes.",
+    "Gracias por acompañarme con amor en este momento tan especial.",
+};
+
+// ==========================================
+// PALETA DE COLORES
+// ==========================================
+
+const COLORES = {
+  plumbago: "#6482AC",
+  azulProfundo: "#36547C",
+  azulSuave: "#BCCDE2",
+  marfil: "#F6F3EE",
+  blanco: "#FFFFFF",
 };
 
 // ==========================================
 // ANIMACIONES
 // ==========================================
 
-const animacionTarjeta = {
+const animacion = {
   oculto: {
     opacity: 0,
-    y: 35,
+    y: 25,
   },
+
   visible: {
     opacity: 1,
     y: 0,
+
     transition: {
-      duration: 0.8,
+      duration: 0.9,
       ease: [0.22, 1, 0.36, 1],
     },
   },
 };
 
 // ==========================================
-// TARJETA DE PADRES
+// ORNAMENTO DECORATIVO
 // ==========================================
 
-const TarjetaPadres = ({ titulo, padre, madre }) => {
-  return (
-    <motion.div
-      variants={animacionTarjeta}
+const Ornamento = () => (
+  <div className="flex items-center justify-center gap-2">
+
+    <span
       className="
-        relative
-        w-full
-        max-w-[520px]
-        overflow-hidden
-        rounded-tl-[3.5rem]
-        rounded-br-[3.5rem]
-        rounded-tr-[1rem]
-        rounded-bl-[1rem]
-        border border-[#A9C5D8]/50
-        bg-[#F7FAFC]
-        px-6 py-12
-        sm:px-12 sm:py-16
-        text-center
-        shadow-[0_18px_50px_rgba(64,87,107,0.12)]
+        h-px w-14
+        bg-gradient-to-r
+        from-transparent
+        to-[#6482AC]/80
+        sm:w-24
       "
+    />
+
+    <svg
+      width="46"
+      height="18"
+      viewBox="0 0 46 18"
+      fill="none"
+      aria-hidden="true"
+      className="text-[#6482AC]"
     >
-      {/* LÍNEA SUPERIOR */}
-      <div
-        className="
-          absolute top-0 left-1/2
-          h-[3px] w-28
-          -translate-x-1/2
-          bg-[#C8AD85]
+      <path
+        d="M23 3 L29 9 L23 15 L17 9 Z"
+        stroke="currentColor"
+        strokeWidth="1"
+      />
+
+      <path
+        d="M17 9 C10 1 3 4 6 9 C9 14 13 12 17 9"
+        stroke="currentColor"
+        strokeWidth="0.9"
+      />
+
+      <path
+        d="M29 9 C36 1 43 4 40 9 C37 14 33 12 29 9"
+        stroke="currentColor"
+        strokeWidth="0.9"
+      />
+    </svg>
+
+    <span
+      className="
+        h-px w-14
+        bg-gradient-to-l
+        from-transparent
+        to-[#6482AC]/80
+        sm:w-24
+      "
+    />
+
+  </div>
+);
+
+// ==========================================
+// ESQUINAS DECORATIVAS
+// ==========================================
+
+const Esquina = ({ className }) => (
+  <svg
+    viewBox="0 0 100 100"
+    fill="none"
+    aria-hidden="true"
+    className={`
+      pointer-events-none
+      absolute
+      w-[65px]
+      text-[#6482AC]
+      sm:w-[95px]
+      ${className}
+    `}
+  >
+    <g
+      stroke="currentColor"
+      strokeWidth="1"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M2 98 V2 H98" />
+
+      <path
+        d="
+          M2 65
+          C38 65 65 38 65 2
         "
       />
 
-      {/* DECORACIONES SUPERIORES */}
-      <div
-        className="
-          pointer-events-none
-          absolute -top-16 -right-16
-          h-44 w-44
-          rounded-full
-          border border-[#A9C5D8]/30
+      <path
+        d="
+          M2 40
+          C25 48 48 25 40 2
         "
       />
 
-      <div
-        className="
-          pointer-events-none
-          absolute -top-9 -right-9
-          h-28 w-28
-          rounded-full
-          border border-[#C8AD85]/30
+      <path
+        d="
+          M2 22
+          C15 28 28 15 22 2
         "
       />
 
-      <div
-        className="
-          pointer-events-none
-          absolute -bottom-20 -left-20
-          h-44 w-44
-          rounded-full
-          border border-[#A9C5D8]/25
+      <path
+        d="
+          M7 7
+          C37 0 40 40 7 7
         "
       />
 
-      <div className="relative z-10 flex flex-col items-center">
+      <path
+        d="
+          M13 56
+          C35 51 51 35 56 13
+        "
+        opacity="0.5"
+      />
 
-        {/* ICONO */}
-        <div
-          className="
-            mb-7
-            flex h-16 w-16
-            items-center justify-center
-            rounded-full
-            border border-[#C8AD85]/50
-            bg-[#DFEAF2]
-          "
-        >
-          <Flower2
-            size={30}
-            strokeWidth={1.2}
-            className="text-[#40576B]"
-          />
-        </div>
-
-        {/* TÍTULO */}
-        <h3
-          className="
-            font-playfair
-            text-xl
-            text-[#40576B]
-            sm:text-2xl
-          "
-        >
-          {titulo}
-        </h3>
-
-        {/* SEPARADOR */}
-        <div className="my-7 flex items-center gap-3">
-          <div className="h-px w-12 bg-[#C8AD85]" />
-
-          <Heart
-            size={15}
-            strokeWidth={1.4}
-            className="text-[#C8AD85]"
-          />
-
-          <div className="h-px w-12 bg-[#C8AD85]" />
-        </div>
-
-        {/* NOMBRES */}
-        <div className="flex flex-col items-center gap-4">
-
-          <p
-            className="
-              font-playfair
-              text-2xl
-              leading-snug
-              text-[#40576B]
-              sm:text-[1.9rem]
-            "
-          >
-            {padre}
-          </p>
-
-          <span
-            className="
-              font-cursiveDancing
-              text-4xl
-              text-[#C8AD85]
-            "
-          >
-            &
-          </span>
-
-          <p
-            className="
-              font-playfair
-              text-2xl
-              leading-snug
-              text-[#40576B]
-              sm:text-[1.9rem]
-            "
-          >
-            {madre}
-          </p>
-
-        </div>
-
-        {/* DECORACIÓN FINAL DE TARJETA */}
-        <div className="mt-9 flex items-center gap-3">
-
-          <div className="h-px w-8 bg-[#C8AD85]/60" />
-
-          <Sparkles
-            size={18}
-            strokeWidth={1.2}
-            className="text-[#C8AD85]"
-          />
-
-          <div className="h-px w-8 bg-[#C8AD85]/60" />
-
-        </div>
-      </div>
-
-      {/* LÍNEA INFERIOR */}
-      <div
-        className="
-          absolute bottom-0 left-1/2
-          h-[3px] w-28
-          -translate-x-1/2
-          bg-[#C8AD85]
+      <path
+        d="
+          M8 80
+          L12 85
+          L8 90
+          L4 85 Z
         "
       />
-    </motion.div>
-  );
-};
+
+      <path
+        d="
+          M80 8
+          L85 12
+          L90 8
+          L85 4 Z
+        "
+      />
+    </g>
+
+    <circle
+      cx="70"
+      cy="9"
+      r="2"
+      fill="currentColor"
+    />
+
+    <circle
+      cx="9"
+      cy="70"
+      r="2"
+      fill="currentColor"
+    />
+  </svg>
+);
 
 // ==========================================
 // COMPONENTE PRINCIPAL
@@ -233,123 +230,152 @@ const Padres = () => {
         relative
         w-full
         overflow-hidden
-        bg-[#DFEAF2]
-        px-5
-        py-20
+        px-7 py-20
+        text-center
+        sm:px-12
         sm:py-28
+        md:py-32
       "
+      style={{
+        backgroundColor: COLORES.marfil,
+        color: COLORES.azulProfundo,
+      }}
     >
 
       {/* ======================================
-          DECORACIONES DE FONDO
+          TIPOGRAFÍAS
+      ====================================== */}
+
+      <style jsx global>{`
+        @import url("https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Cormorant+Garamond:wght@400;500;600&display=swap");
+
+        .xv-padres-script {
+          font-family: "Pinyon Script", cursive;
+        }
+
+        .xv-padres-serif {
+          font-family: "Cormorant Garamond", Georgia, serif;
+        }
+      `}</style>
+
+      {/* ======================================
+          MARCO DECORATIVO
       ====================================== */}
 
       <div
+        aria-hidden="true"
         className="
           pointer-events-none
-          absolute -left-40 top-20
-          h-80 w-80
-          rounded-full
-          border border-[#A9C5D8]/30
+          absolute inset-4
+          border border-[#6482AC]/35
+          sm:inset-6
+          md:inset-8
         "
       />
 
-      <div
+      {/* ======================================
+          ESQUINAS ORNAMENTALES
+      ====================================== */}
+
+      <Esquina
         className="
-          pointer-events-none
-          absolute -right-40 bottom-20
-          h-80 w-80
-          rounded-full
-          border border-[#C8AD85]/25
+          left-5 top-5
+          sm:left-7 sm:top-7
+          md:left-9 md:top-9
         "
       />
 
-      {/* DESTELLOS */}
-
-      <Sparkles
-        size={26}
-        strokeWidth={1}
+      <Esquina
         className="
-          absolute left-8 top-12
-          text-[#C8AD85]/70
+          right-5 top-5
+          -scale-x-100
+          sm:right-7 sm:top-7
+          md:right-9 md:top-9
         "
       />
 
-      <Sparkles
-        size={22}
-        strokeWidth={1}
+      <Esquina
         className="
-          absolute bottom-12 right-8
-          text-[#C8AD85]/70
+          bottom-5 left-5
+          -scale-y-100
+          sm:bottom-7 sm:left-7
+          md:bottom-9 md:left-9
         "
       />
 
-      <div className="relative z-10 mx-auto max-w-6xl">
+      <Esquina
+        className="
+          bottom-5 right-5
+          rotate-180
+          sm:bottom-7 sm:right-7
+          md:bottom-9 md:right-9
+        "
+      />
+
+      {/* ======================================
+          CONTENIDO PRINCIPAL
+      ====================================== */}
+
+      <div className="relative z-10 mx-auto max-w-5xl">
 
         {/* ======================================
             ENCABEZADO
         ====================================== */}
 
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.8 }}
-          className="mb-14 text-center"
+          variants={animacion}
+          initial="oculto"
+          whileInView="visible"
+          viewport={{
+            once: true,
+            amount: 0.15,
+          }}
         >
 
-          {/* ADORNO */}
-          <div className="mb-6 flex items-center justify-center gap-3">
+          {/* ICONO FAMILIAR */}
 
-            <div className="h-px w-12 bg-[#C8AD85]" />
-
-            <Heart
-              size={20}
-              strokeWidth={1.3}
-              className="text-[#C8AD85]"
-            />
-
-            <div className="h-px w-12 bg-[#C8AD85]" />
-
-          </div>
-
-          {/* SUBTÍTULO */}
-          <p
+          <UsersRound
+            size={36}
+            strokeWidth={1.2}
             className="
-              text-xs
-              uppercase
-              tracking-[0.35em]
-              text-[#40576B]/75
-              sm:text-sm
+              mx-auto mb-6
+              text-[#6482AC]
             "
-          >
-            {textos.subtitulo}
-          </p>
+          />
 
           {/* TÍTULO PRINCIPAL */}
+
           <h2
             className="
-              mt-5
-              font-cursiveDancing
-              text-5xl
-              text-[#40576B]
-              sm:text-6xl
-              md:text-7xl
+              xv-padres-script
+              text-[43px]
+              leading-tight
+              text-[#36547C]
+              sm:text-[60px]
+              md:text-[72px]
             "
           >
             {textos.titulo}
           </h2>
 
+          {/* DIVISOR */}
+
+          <div className="my-6">
+            <Ornamento />
+          </div>
+
           {/* DESCRIPCIÓN */}
+
           <p
             className="
-              mx-auto mt-7
-              max-w-2xl
-              font-playfair
-              text-base
+              xv-padres-serif
+              mx-auto
+              max-w-xl
+              text-[20px]
+              font-medium
               leading-relaxed
-              text-[#40576B]/85
-              sm:text-lg
+              text-[#36547C]
+              sm:text-[24px]
             "
           >
             {textos.descripcion}
@@ -358,66 +384,235 @@ const Padres = () => {
         </motion.div>
 
         {/* ======================================
-            TARJETA CENTRAL DE PADRES
+            PADRES Y MADRINA
         ====================================== */}
 
-        <motion.div
-          initial="oculto"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.15 }}
+        <div
           className="
-            flex
+            mx-auto mt-12
+            grid max-w-4xl
+            grid-cols-1
             items-center
-            justify-center
+            md:mt-16
+            md:grid-cols-2
           "
         >
-          <TarjetaPadres {...padres} />
-        </motion.div>
+
+          {/* ======================================
+              PADRES DE LA QUINCEAÑERA
+          ====================================== */}
+
+          <motion.div
+            variants={animacion}
+            initial="oculto"
+            whileInView="visible"
+            viewport={{
+              once: true,
+              amount: 0.15,
+            }}
+            className="
+              flex flex-col
+              items-center
+              justify-center
+              px-2 py-5
+              sm:px-6
+              md:border-r
+              md:border-[#6482AC]/35
+            "
+          >
+
+            {/* TÍTULO */}
+
+            <h3
+              className="
+                xv-padres-serif
+                mb-8
+                text-[15px]
+                font-semibold
+                uppercase
+                tracking-[0.28em]
+                text-[#6482AC]
+                sm:text-[18px]
+              "
+            >
+              {padres.titulo}
+            </h3>
+
+            {/* PAPÁ */}
+
+            <p
+              className="
+                xv-padres-script
+                text-[39px]
+                leading-tight
+                text-[#36547C]
+                sm:text-[48px]
+                md:text-[52px]
+              "
+            >
+              {padres.padre}
+            </p>
+
+            {/* AMPERSAND */}
+
+            <span
+              className="
+                xv-padres-script
+                my-3
+                text-[38px]
+                leading-none
+                text-[#6482AC]
+                sm:text-[44px]
+              "
+            >
+              &amp;
+            </span>
+
+            {/* MAMÁ */}
+
+            <p
+              className="
+                xv-padres-script
+                text-[39px]
+                leading-tight
+                text-[#36547C]
+                sm:text-[48px]
+                md:text-[52px]
+              "
+            >
+              {padres.madre}
+            </p>
+
+          </motion.div>
+
+          {/* ======================================
+              DIVISOR PARA MÓVILES
+          ====================================== */}
+
+          <div className="my-8 md:hidden">
+            <Ornamento />
+          </div>
+
+          {/* ======================================
+              MADRINA DE VELACIÓN
+          ====================================== */}
+
+          <motion.div
+            variants={animacion}
+            initial="oculto"
+            whileInView="visible"
+            viewport={{
+              once: true,
+              amount: 0.15,
+            }}
+            className="
+              flex flex-col
+              items-center
+              justify-center
+              px-2 py-5
+              sm:px-6
+            "
+          >
+
+            {/* TÍTULO */}
+
+            <h3
+              className="
+                xv-padres-serif
+                mb-8
+                text-[14px]
+                font-semibold
+                uppercase
+                tracking-[0.22em]
+                text-[#6482AC]
+                sm:text-[18px]
+              "
+            >
+              {madrina.titulo}
+            </h3>
+
+            {/* NOMBRE DE LA MADRINA */}
+
+            <p
+              className="
+                xv-padres-script
+                text-[39px]
+                leading-tight
+                text-[#36547C]
+                sm:text-[48px]
+                md:text-[52px]
+              "
+            >
+              {madrina.nombre}
+            </p>
+
+          </motion.div>
+
+        </div>
 
         {/* ======================================
             FRASE FINAL
         ====================================== */}
 
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8, delay: 0.2 }}
-          className="mt-16 text-center"
+          variants={animacion}
+          initial="oculto"
+          whileInView="visible"
+          viewport={{
+            once: true,
+            amount: 0.15,
+          }}
+          className="mt-10 sm:mt-16"
         >
 
-          <Flower2
-            size={25}
-            strokeWidth={1.2}
-            className="mx-auto mb-5 text-[#C8AD85]"
-          />
+          {/* CORAZÓN DECORATIVO */}
+
+          <div
+            className="
+              mb-7
+              flex items-center
+              justify-center
+              gap-4
+            "
+          >
+            <span
+              className="
+                h-px w-12
+                bg-[#6482AC]/50
+                sm:w-20
+              "
+            />
+
+            <Heart
+              size={22}
+              strokeWidth={1.2}
+              className="text-[#6482AC]"
+            />
+
+            <span
+              className="
+                h-px w-12
+                bg-[#6482AC]/50
+                sm:w-20
+              "
+            />
+          </div>
+
+          {/* AGRADECIMIENTO */}
 
           <p
             className="
+              xv-padres-serif
               mx-auto
-              max-w-xl
-              font-playfair
-              text-lg
-              italic
+              max-w-lg
+              text-[20px]
+              font-medium
               leading-relaxed
-              text-[#40576B]/90
-              sm:text-xl
+              text-[#36547C]
+              sm:text-[24px]
             "
           >
             {textos.fraseFinal}
-          </p>
-
-          {/* FIRMA */}
-          <p
-            className="
-              mt-7
-              font-cursiveDancing
-              text-3xl
-              text-[#40576B]
-              sm:text-4xl
-            "
-          >
-            Con amor, Darla
           </p>
 
         </motion.div>

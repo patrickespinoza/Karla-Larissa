@@ -10,29 +10,26 @@ import {
   Volume2,
   VolumeX,
   X,
-  Sparkles,
 } from "lucide-react";
 
 // ==========================================
-// INFORMACIÓN EDITABLE - WEDLY XV CLÁSICO
+// INFORMACIÓN EDITABLE - WEDLY XV
 // ==========================================
 
-// Canción de la invitación
+const NOMBRE = "Karla Larissa";
 const MUSICA_URL = "/musica.mp3";
-
-// Volumen inicial (0 a 1)
 const VOLUMEN_INICIAL = 0.45;
 
 // ==========================================
-// PALETA DE COLORES - XV CLÁSICO
+// PALETA - AZUL PLUMBAGO
 // ==========================================
 
 const COLORES = {
-  fondo: "#F7FAFC",
-  azulClaro: "#DFEAF2",
-  azulEmpolvado: "#A9C5D8",
-  champagne: "#C8AD85",
-  azulOscuro: "#40576B",
+  plumbago: "#6482AC",
+  azulProfundo: "#36547C",
+  azulSuave: "#BCCDE2",
+  marfil: "#F6F3EE",
+  blanco: "#FFFFFF",
 };
 
 // ==========================================
@@ -76,23 +73,28 @@ const Musica = () => {
       setSilenciado(audio.muted);
     };
 
+    const detectarError = () => {
+      setCargando(false);
+      setReproduciendo(false);
+    };
+
     audio.addEventListener("playing", detectarReproduccion);
     audio.addEventListener("pause", detectarPausa);
     audio.addEventListener("canplay", detenerCarga);
-    audio.addEventListener("error", detenerCarga);
+    audio.addEventListener("error", detectarError);
     audio.addEventListener("volumechange", detectarSilencio);
 
     return () => {
       audio.removeEventListener("playing", detectarReproduccion);
       audio.removeEventListener("pause", detectarPausa);
       audio.removeEventListener("canplay", detenerCarga);
-      audio.removeEventListener("error", detenerCarga);
+      audio.removeEventListener("error", detectarError);
       audio.removeEventListener("volumechange", detectarSilencio);
     };
   }, []);
 
   // ==========================================
-  // REPRODUCIR MÚSICA DESDE EL MODAL
+  // REPRODUCIR MÚSICA
   // ==========================================
 
   const reproducirMusica = async () => {
@@ -109,13 +111,9 @@ const Musica = () => {
       await audio.play();
 
       setReproduciendo(true);
-      setMostrarModal(false);
     } catch (error) {
-      console.error(
-        "No se pudo reproducir la música:",
-        error
-      );
-
+      console.error("No se pudo reproducir la música:", error);
+    } finally {
       setCargando(false);
       setMostrarModal(false);
     }
@@ -139,7 +137,7 @@ const Musica = () => {
   };
 
   // ==========================================
-  // ALTERNAR REPRODUCCIÓN
+  // REPRODUCIR / PAUSAR
   // ==========================================
 
   const alternarReproduccion = async () => {
@@ -155,11 +153,8 @@ const Musica = () => {
 
         setReproduciendo(true);
       } catch (error) {
-        console.error(
-          "No se pudo reproducir la música:",
-          error
-        );
-
+        console.error("No se pudo reproducir la música:", error);
+      } finally {
         setCargando(false);
       }
     } else {
@@ -181,8 +176,61 @@ const Musica = () => {
     setSilenciado(audio.muted);
   };
 
+  // ==========================================
+  // ORNAMENTO DECORATIVO
+  // ==========================================
+
+  const Ornamento = () => (
+    <div className="flex items-center justify-center gap-2">
+      <span className="h-px w-14 bg-gradient-to-r from-transparent to-[#F6F3EE]/80" />
+
+      <svg
+        width="46"
+        height="18"
+        viewBox="0 0 46 18"
+        fill="none"
+        aria-hidden="true"
+        className="text-[#F6F3EE]"
+      >
+        <path
+          d="M23 3 L29 9 L23 15 L17 9 Z"
+          stroke="currentColor"
+          strokeWidth="1"
+        />
+        <path
+          d="M17 9 C10 1 3 4 6 9 C9 14 13 12 17 9"
+          stroke="currentColor"
+          strokeWidth="0.9"
+        />
+        <path
+          d="M29 9 C36 1 43 4 40 9 C37 14 33 12 29 9"
+          stroke="currentColor"
+          strokeWidth="0.9"
+        />
+      </svg>
+
+      <span className="h-px w-14 bg-gradient-to-l from-transparent to-[#F6F3EE]/80" />
+    </div>
+  );
+
   return (
     <>
+      {/* ======================================
+          TIPOGRAFÍAS
+      ====================================== */}
+
+      <style jsx global>{`
+        @import url("https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Cormorant+Garamond:wght@400;500;600&display=swap");
+
+        .xv-musica-script {
+          font-family: "Pinyon Script", cursive;
+        }
+
+        .xv-musica-serif {
+          font-family: "Cormorant Garamond", Georgia, serif;
+        }
+      `}</style>
+
       {/* ======================================
           AUDIO
       ====================================== */}
@@ -195,7 +243,7 @@ const Musica = () => {
       />
 
       {/* ======================================
-          MODAL DE BIENVENIDA XV AÑOS
+          MODAL DE BIENVENIDA
       ====================================== */}
 
       <AnimatePresence>
@@ -204,9 +252,10 @@ const Musica = () => {
             className="
               fixed inset-0 z-[9999]
               flex items-center justify-center
-              bg-[#1B2938]/75
-              px-5
-              backdrop-blur-xl
+              overflow-y-auto
+              bg-[#20354F]/75
+              px-5 py-5
+              backdrop-blur-lg
             "
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -214,23 +263,34 @@ const Musica = () => {
             transition={{ duration: 0.4 }}
           >
             <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="musica-titulo"
               className="
                 relative
                 w-full max-w-[420px]
-                overflow-hidden
-                rounded-tl-[42px]
-                rounded-br-[42px]
-                border border-[#A9C5D8]/60
-                bg-[#F7FAFC]
-                px-7 py-10
+                max-h-[90dvh]
+                overflow-y-auto
+                rounded-[16px]
+                border border-[#BCCDE2]/70
+                px-7 py-9
                 text-center
-                shadow-[0_25px_70px_rgba(20,40,60,0.3)]
-                sm:px-10 sm:py-12
+                text-[#F6F3EE]
+                shadow-[0_25px_80px_rgba(20,40,65,0.45)]
+                sm:px-10 sm:py-11
               "
+              style={{
+                background: `linear-gradient(
+                  145deg,
+                  ${COLORES.azulProfundo} 0%,
+                  ${COLORES.plumbago} 52%,
+                  ${COLORES.azulProfundo} 100%
+                )`,
+              }}
               initial={{
                 opacity: 0,
-                y: 35,
-                scale: 0.94,
+                y: 30,
+                scale: 0.95,
               }}
               animate={{
                 opacity: 1,
@@ -247,34 +307,14 @@ const Musica = () => {
                 ease: "easeOut",
               }}
             >
-              {/* DECORACIÓN SUPERIOR */}
+              {/* MARCO INTERIOR */}
 
               <div
                 className="
-                  absolute top-0 left-1/2
-                  h-[3px] w-28
-                  -translate-x-1/2
-                  bg-[#C8AD85]
-                "
-              />
-
-              {/* DESTELLOS DECORATIVOS */}
-
-              <Sparkles
-                size={25}
-                strokeWidth={1}
-                className="
-                  absolute left-5 top-6
-                  text-[#C8AD85]/70
-                "
-              />
-
-              <Sparkles
-                size={19}
-                strokeWidth={1}
-                className="
-                  absolute bottom-7 right-5
-                  text-[#C8AD85]/60
+                  pointer-events-none
+                  absolute inset-[10px]
+                  rounded-[10px]
+                  border border-[#F6F3EE]/35
                 "
               />
 
@@ -286,219 +326,223 @@ const Musica = () => {
                 aria-label="Cerrar ventana de música"
                 className="
                   absolute right-5 top-5
-                  flex h-9 w-9
+                  z-10
+                  flex h-8 w-8
                   items-center justify-center
                   rounded-full
-                  border border-[#A9C5D8]/50
-                  bg-[#DFEAF2]
-                  text-[#40576B]
+                  text-[#F6F3EE]/80
                   transition
-                  hover:scale-105
-                  hover:bg-white
+                  hover:bg-white/10
+                  hover:text-white
                 "
               >
-                <X size={17} />
+                <X size={19} strokeWidth={1.3} />
               </button>
 
-              {/* ICONO MUSICAL */}
+              {/* CONTENIDO */}
 
-              <motion.div
-                className="
-                  mx-auto mb-6
-                  flex h-20 w-20
-                  items-center justify-center
-                  rounded-full
-                  border border-[#C8AD85]/60
-                  bg-[#DFEAF2]
-                  text-[#40576B]
-                  shadow-[0_10px_30px_rgba(64,87,107,0.12)]
-                "
-                animate={{
-                  rotate: reproduciendo ? 360 : 0,
-                }}
-                transition={{
-                  duration: 8,
-                  repeat: reproduciendo ? Infinity : 0,
-                  ease: "linear",
-                }}
-              >
-                <Music
-                  size={31}
-                  strokeWidth={1.5}
-                />
-              </motion.div>
+              <div className="relative z-[1]">
 
-              {/* SUBTÍTULO */}
+                {/* SUBTÍTULO */}
 
-              <p
-                className="
-                  mb-3
-                  text-xs uppercase
-                  tracking-[0.32em]
-                  text-[#C8AD85]
-                "
-              >
-                Darla Sanchez · Mis XV Años
-              </p>
-
-              {/* TÍTULO */}
-
-              <h2
-                className="
-                  mb-4
-                  font-playfair
-                  text-3xl
-                  font-medium
-                  text-[#40576B]
-                  sm:text-4xl
-                "
-              >
-                La magia de mis XV años
-              </h2>
-
-              {/* DIVISOR DECORATIVO */}
-
-              <div
-                className="
-                  mx-auto mb-6
-                  flex items-center
-                  justify-center gap-3
-                "
-              >
-                <span
+                <p
                   className="
-                    h-px w-12
-                    bg-[#C8AD85]/70
+                    xv-musica-serif
+                    mb-3
+                    text-[13px]
+                    font-medium
+                    uppercase
+                    tracking-[0.35em]
+                    text-[#F6F3EE]/90
                   "
-                />
+                >
+                  Mis XV Años
+                </p>
 
-                <Sparkles
-                  size={15}
-                  strokeWidth={1.3}
-                  className="text-[#C8AD85]"
-                />
+                {/* NOMBRE */}
 
-                <span
+                <h2
+                  id="musica-titulo"
                   className="
-                    h-px w-12
-                    bg-[#C8AD85]/70
+                    xv-musica-script
+                    mb-2
+                    text-[48px]
+                    leading-tight
+                    text-[#F6F3EE]
+                    sm:text-[58px]
                   "
-                />
-              </div>
+                  style={{
+                    textShadow: "0 3px 12px rgba(20,40,65,0.25)",
+                  }}
+                >
+                  {NOMBRE}
+                </h2>
 
-              {/* DESCRIPCIÓN */}
+                {/* DIVISOR SUPERIOR */}
 
-              <p
-                className="
-                  mx-auto mb-5
-                  max-w-[310px]
-                  text-sm leading-7
-                  text-[#40576B]/85
-                "
-              >
-                Cada sueño tiene una melodía especial...
-                Te invito a disfrutar la música que
-                acompañará este momento tan importante
-                de mi vida.
-              </p>
+                <div className="mb-7">
+                  <Ornamento />
+                </div>
 
-              {/* FIRMA */}
+                {/* ICONO MUSICAL */}
 
-              <p
-                className="
-                  mb-8
-                  font-playfair
-                  text-lg italic
-                  text-[#40576B]
-                "
-              >
-                Con cariño, Darla.
-              </p>
-
-              {/* BOTONES */}
-
-              <div className="flex flex-col gap-3">
-
-                {/* ESCUCHAR MÚSICA */}
-
-                <button
-                  type="button"
-                  onClick={reproducirMusica}
-                  disabled={cargando}
+                <motion.div
                   className="
-                    flex w-full
+                    relative
+                    mx-auto mb-7
+                    flex h-[100px] w-[100px]
                     items-center justify-center
-                    gap-3
                     rounded-full
-                    bg-[#40576B]
-                    px-6 py-4
-                    text-sm uppercase
-                    tracking-[0.16em]
-                    text-[#F7FAFC]
-                    transition
-                    hover:-translate-y-0.5
-                    hover:bg-[#34495B]
-                    disabled:cursor-not-allowed
-                    disabled:opacity-70
+                    border border-[#F6F3EE]/80
+                    bg-[#36547C]/35
+                    text-[#F6F3EE]
+                    shadow-[0_8px_25px_rgba(20,40,65,0.2)]
                   "
+                  animate={{
+                    scale: [1, 1.045, 1],
+                  }}
+                  transition={{
+                    duration: 3.5,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                  }}
                 >
-                  {cargando ? (
-                    <>
-                      <span
-                        className="
-                          h-4 w-4
-                          animate-spin
-                          rounded-full
-                          border-2
-                          border-white/40
-                          border-t-white
-                        "
-                      />
-                      Cargando
-                    </>
-                  ) : (
-                    <>
-                      <Play
-                        size={17}
-                        fill="currentColor"
-                      />
-                      Escuchar música
-                    </>
-                  )}
-                </button>
+                  <div
+                    className="
+                      absolute inset-[6px]
+                      rounded-full
+                      border border-[#F6F3EE]/20
+                    "
+                  />
 
-                {/* CONTINUAR SIN MÚSICA */}
+                  <Music
+                    size={40}
+                    strokeWidth={1.4}
+                  />
+                </motion.div>
 
-                <button
-                  type="button"
-                  onClick={continuarSinMusica}
+                {/* TÍTULO */}
+
+                <h3
                   className="
-                    w-full
-                    rounded-full
-                    border border-[#A9C5D8]/80
-                    bg-transparent
-                    px-6 py-4
-                    text-sm uppercase
-                    tracking-[0.14em]
-                    text-[#40576B]
-                    transition
-                    hover:bg-[#DFEAF2]
+                    xv-musica-script
+                    mb-3
+                    text-[34px]
+                    leading-tight
+                    text-[#F6F3EE]
+                    sm:text-[38px]
                   "
                 >
-                  Continuar sin música
-                </button>
+                  Una melodía especial
+                </h3>
+
+                {/* DESCRIPCIÓN */}
+
+                <p
+                  className="
+                    xv-musica-serif
+                    mx-auto mb-7
+                    max-w-[310px]
+                    text-[17px]
+                    font-medium
+                    leading-relaxed
+                    text-[#F6F3EE]/95
+                  "
+                >
+                  Cada sueño tiene una melodía especial.
+                  Acompáñame a disfrutar la magia de este
+                  momento tan importante de mi vida.
+                </p>
+
+                {/* BOTONES */}
+
+                <div className="flex flex-col gap-3">
+
+                  {/* ESCUCHAR MÚSICA */}
+
+                  <button
+                    type="button"
+                    onClick={reproducirMusica}
+                    disabled={cargando}
+                    className="
+                      flex w-full
+                      items-center justify-center
+                      gap-3
+                      rounded-full
+                      border border-[#F6F3EE]
+                      bg-[#F6F3EE]
+                      px-5 py-4
+                      text-[11px]
+                      font-semibold
+                      uppercase
+                      tracking-[0.16em]
+                      text-[#36547C]
+                      shadow-[0_5px_15px_rgba(20,40,65,0.15)]
+                      transition-all duration-300
+                      hover:-translate-y-0.5
+                      hover:bg-white
+                      disabled:cursor-not-allowed
+                      disabled:opacity-70
+                      sm:text-xs
+                    "
+                  >
+                    {cargando ? (
+                      <>
+                        <span
+                          className="
+                            h-4 w-4
+                            animate-spin
+                            rounded-full
+                            border-2
+                            border-[#36547C]/30
+                            border-t-[#36547C]
+                          "
+                        />
+                        Cargando
+                      </>
+                    ) : (
+                      <>
+                        <Play
+                          size={16}
+                          fill="currentColor"
+                        />
+                        Escuchar música
+                      </>
+                    )}
+                  </button>
+
+                  {/* CONTINUAR SIN MÚSICA */}
+
+                  <button
+                    type="button"
+                    onClick={continuarSinMusica}
+                    className="
+                      w-full
+                      rounded-full
+                      border border-[#F6F3EE]/75
+                      bg-transparent
+                      px-5 py-4
+                      text-[11px]
+                      font-medium
+                      uppercase
+                      tracking-[0.14em]
+                      text-[#F6F3EE]
+                      transition-all duration-300
+                      hover:bg-[#F6F3EE]/10
+                      sm:text-xs
+                    "
+                  >
+                    Continuar sin música
+                  </button>
+                </div>
+
+                {/* DIVISOR INFERIOR */}
+
+                <div className="mt-6">
+                  <Ornamento />
+                </div>
+
               </div>
-
-              {/* DECORACIÓN INFERIOR */}
-
-              <div
-                className="
-                  absolute bottom-0 left-1/2
-                  h-[3px] w-28
-                  -translate-x-1/2
-                  bg-[#C8AD85]
-                "
-              />
             </motion.div>
           </motion.div>
         )}
@@ -508,105 +552,114 @@ const Musica = () => {
           CONTROLES FLOTANTES
       ====================================== */}
 
-      {!mostrarModal && (
-        <motion.div
-          className="
-            fixed bottom-5 right-5
-            z-[9998]
-            flex items-center gap-2
-            rounded-full
-            border border-[#A9C5D8]/60
-            bg-[#F7FAFC]/95
-            p-2
-            shadow-[0_12px_35px_rgba(64,87,107,0.2)]
-            backdrop-blur-md
-          "
-          initial={{
-            opacity: 0,
-            y: 25,
-            scale: 0.9,
-          }}
-          animate={{
-            opacity: 1,
-            y: 0,
-            scale: 1,
-          }}
-          transition={{
-            duration: 0.45,
-          }}
-        >
-          {/* REPRODUCIR / PAUSAR */}
-
-          <button
-            type="button"
-            onClick={alternarReproduccion}
-            aria-label={
-              reproduciendo
-                ? "Pausar música"
-                : "Reproducir música"
-            }
+      <AnimatePresence>
+        {!mostrarModal && (
+          <motion.div
             className="
-              flex h-11 w-11
-              items-center justify-center
+              fixed bottom-5 right-5
+              z-[9998]
+              flex items-center gap-2
               rounded-full
-              bg-[#40576B]
-              text-[#F7FAFC]
-              transition
-              hover:scale-105
-              hover:bg-[#34495B]
+              border border-[#BCCDE2]/80
+              bg-[#36547C]/95
+              p-2
+              shadow-[0_10px_30px_rgba(54,84,124,0.3)]
+              backdrop-blur-md
             "
+            initial={{
+              opacity: 0,
+              y: 25,
+              scale: 0.9,
+            }}
+            animate={{
+              opacity: 1,
+              y: 0,
+              scale: 1,
+            }}
+            exit={{
+              opacity: 0,
+              y: 15,
+            }}
+            transition={{
+              duration: 0.45,
+            }}
           >
-            {cargando ? (
-              <span
-                className="
-                  h-4 w-4
-                  animate-spin
-                  rounded-full
-                  border-2
-                  border-white/40
-                  border-t-white
-                "
-              />
-            ) : reproduciendo ? (
-              <Pause
-                size={18}
-                fill="currentColor"
-              />
-            ) : (
-              <Play
-                size={18}
-                fill="currentColor"
-              />
-            )}
-          </button>
+            {/* REPRODUCIR / PAUSAR */}
 
-          {/* ACTIVAR / SILENCIAR */}
+            <button
+              type="button"
+              onClick={alternarReproduccion}
+              disabled={cargando}
+              aria-label={
+                reproduciendo
+                  ? "Pausar música"
+                  : "Reproducir música"
+              }
+              className="
+                flex h-11 w-11
+                items-center justify-center
+                rounded-full
+                border border-[#F6F3EE]/80
+                bg-[#F6F3EE]
+                text-[#36547C]
+                transition-all duration-300
+                hover:scale-105
+                hover:bg-white
+                disabled:opacity-70
+              "
+            >
+              {cargando ? (
+                <span
+                  className="
+                    h-4 w-4
+                    animate-spin
+                    rounded-full
+                    border-2
+                    border-[#36547C]/30
+                    border-t-[#36547C]
+                  "
+                />
+              ) : reproduciendo ? (
+                <Pause
+                  size={18}
+                  fill="currentColor"
+                />
+              ) : (
+                <Play
+                  size={18}
+                  fill="currentColor"
+                />
+              )}
+            </button>
 
-          <button
-            type="button"
-            onClick={alternarSilencio}
-            aria-label={
-              silenciado
-                ? "Activar sonido"
-                : "Silenciar música"
-            }
-            className="
-              flex h-10 w-10
-              items-center justify-center
-              rounded-full
-              text-[#40576B]
-              transition
-              hover:bg-[#DFEAF2]
-            "
-          >
-            {silenciado ? (
-              <VolumeX size={19} />
-            ) : (
-              <Volume2 size={19} />
-            )}
-          </button>
-        </motion.div>
-      )}
+            {/* SILENCIAR / ACTIVAR SONIDO */}
+
+            <button
+              type="button"
+              onClick={alternarSilencio}
+              aria-label={
+                silenciado
+                  ? "Activar sonido"
+                  : "Silenciar música"
+              }
+              className="
+                flex h-10 w-10
+                items-center justify-center
+                rounded-full
+                text-[#F6F3EE]
+                transition-all duration-300
+                hover:bg-white/15
+              "
+            >
+              {silenciado ? (
+                <VolumeX size={19} strokeWidth={1.6} />
+              ) : (
+                <Volume2 size={19} strokeWidth={1.6} />
+              )}
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </>
   );
 };
